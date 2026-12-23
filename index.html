@@ -3,7 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>6 nimmt! — ニムト オンライン</title>
+  <title>ニムト</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="theme-color" content="#0f3a2e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="ニムト" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <style>
     :root {
       --felt-top: #0f3a2e;
@@ -922,7 +929,7 @@
     <div class="lobby-card">
       <div class="lobby-logo">
         <div class="badge-6">6</div>
-        <h1>ニムト オンライン</h1>
+        <h1>ニムト</h1>
         <p>6 nimmt! — 同期マルチプレイ</p>
       </div>
 
@@ -1490,7 +1497,6 @@
     function triggerPenaltyEffect(points) {
       el.penaltyPtsText.textContent = `+${points} 失点`;
 
-      // リセットして再発火
       el.penaltyFlash.classList.remove("active");
       el.penaltyOverlay.classList.remove("active");
       el.boardStage.classList.remove("board-shake");
@@ -1500,7 +1506,6 @@
       el.penaltyOverlay.classList.add("active");
       el.boardStage.classList.add("board-shake");
 
-      // 牛アイコン飛散
       const count = Math.min(Math.max(points, 4), 14);
       for (let i = 0; i < count; i++) {
         const div = document.createElement("div");
