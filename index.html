@@ -16,7 +16,7 @@
       --felt-top: #0f3a2e;
       --felt-mid: #0a2920;
       --felt-bot: #071b16;
-      --panel-bg: rgba(10, 22, 19, 0.8);
+      --panel-bg: rgba(10, 22, 19, 0.82);
       --panel-border: rgba(255, 255, 255, 0.12);
       --gold: #f5c542;
       --accent: #38bdf8;
@@ -282,7 +282,7 @@
       animation: pulseAlert 1.2s infinite;
     }
     .phase-bar.reveal {
-      background: linear-gradient(90deg, rgba(217, 119, 6, 0.85), rgba(180, 83, 9, 0.92));
+      background: linear-gradient(90deg, rgba(217, 119, 6, 0.88), rgba(180, 83, 9, 0.94));
       border-color: #fde68a;
       color: #fff;
     }
@@ -364,20 +364,21 @@
     ========================================= */
     .reveal-tray {
       flex-shrink: 0;
-      background: rgba(9, 24, 20, 0.92);
-      border: 1.5px solid rgba(245, 197, 66, 0.55);
+      background: rgba(9, 24, 20, 0.94);
+      border: 1.5px solid rgba(245, 197, 66, 0.6);
       border-radius: 12px;
       padding: 7px 9px;
       display: flex;
       flex-direction: column;
       gap: 6px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
     }
     .reveal-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.74rem;
+      gap: 8px;
+      font-size: 0.78rem;
       font-weight: 800;
       color: #fde68a;
     }
@@ -390,10 +391,11 @@
       font-size: 0.7rem;
       font-weight: 700;
       cursor: pointer;
+      flex-shrink: 0;
     }
     .reveal-cards {
       display: flex;
-      gap: 6px;
+      gap: 7px;
       justify-content: center;
       flex-wrap: wrap;
     }
@@ -403,7 +405,7 @@
       align-items: center;
       gap: 3px;
       width: 58px;
-      transition: transform 0.22s, opacity 0.25s;
+      transition: transform 0.28s ease, opacity 0.28s ease;
     }
     .reveal-item .r-name {
       font-size: 0.65rem;
@@ -415,18 +417,18 @@
       text-overflow: ellipsis;
     }
     .reveal-item .n-card {
-      max-height: 64px;
+      max-height: 66px;
     }
     .reveal-item.active {
-      transform: translateY(-5px) scale(1.08);
+      transform: translateY(-6px) scale(1.1);
     }
     .reveal-item.active .n-card {
       outline: 2.5px solid var(--gold);
-      box-shadow: 0 0 16px rgba(245, 197, 66, 0.7);
+      box-shadow: 0 0 18px rgba(245, 197, 66, 0.85);
     }
     .reveal-item.done {
-      opacity: 0.35;
-      transform: scale(0.92);
+      opacity: 0.3;
+      transform: scale(0.9);
     }
 
     /* メイン盤面エリア */
@@ -486,7 +488,7 @@
       border-radius: 12px;
       background: rgba(0, 0, 0, 0.28);
       border: 1.5px solid rgba(255, 255, 255, 0.1);
-      transition: transform 0.15s, border-color 0.2s, background 0.2s;
+      transition: transform 0.2s, border-color 0.25s, background 0.25s, box-shadow 0.25s;
     }
     .board-row.selectable {
       cursor: pointer;
@@ -496,11 +498,15 @@
     }
     .board-row.row-highlight {
       border-color: var(--gold);
-      background: rgba(245, 197, 66, 0.14);
+      background: rgba(245, 197, 66, 0.18);
+      box-shadow: 0 0 16px rgba(245, 197, 66, 0.3);
+      transform: scale(1.01);
     }
     .board-row.row-penalty {
       border-color: #ef4444;
-      background: rgba(220, 38, 38, 0.35);
+      background: rgba(220, 38, 38, 0.42);
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.55);
+      transform: scale(1.015);
     }
 
     .row-badge {
@@ -528,7 +534,7 @@
 
     .slot-empty {
       aspect-ratio: 5 / 7;
-      max-height: 74px;
+      max-height: 76px;
       width: 100%;
       margin: 0 auto;
       border-radius: 8px;
@@ -537,7 +543,7 @@
     }
     .slot-danger {
       aspect-ratio: 5 / 7;
-      max-height: 74px;
+      max-height: 76px;
       width: 100%;
       margin: 0 auto;
       border-radius: 8px;
@@ -555,122 +561,109 @@
     }
 
     /* =========================================
-       プレビュー風・リッチボードゲームカード
+       プレビュー版・全面カラー＆四隅インデックスカード
     ========================================= */
     .n-card {
       position: relative;
       aspect-ratio: 5 / 7;
-      max-height: 74px;
+      max-height: 76px;
       width: 100%;
       margin: 0 auto;
-      border-radius: 9px;
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-      border: 2px solid var(--c-main, #64748b);
-      box-shadow:
-        0 4px 0 rgba(0, 0, 0, 0.28),
-        0 6px 12px rgba(0, 0, 0, 0.35),
-        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      border-radius: 8px;
+      padding: 3px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      border: 2px solid #cbd5e1;
       overflow: hidden;
-      color: var(--c-dark, #1e293b);
     }
-
-    .n-card.card-pop {
-      animation: cardPop 0.35s cubic-bezier(.2,1.4,.4,1);
-    }
-    @keyframes cardPop {
-      0% { transform: scale(0.5) translateY(-14px); opacity: 0; }
-      100% { transform: scale(1) translateY(0); opacity: 1; }
-    }
-
-    /* 上部カラー帯（牛アイコン表示） */
-    .n-card .card-top-band {
-      width: 100%;
-      background: var(--c-grad, linear-gradient(135deg, #64748b, #475569));
-      padding: 3px 2px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 1px;
-      min-height: 15px;
-    }
-    .n-card .card-top-band svg {
-      width: clamp(7px, 1.6vw, 9px);
-      height: clamp(7px, 1.6vw, 9px);
-      fill: #ffffff;
-      filter: drop-shadow(0 1px 1px rgba(0,0,0,0.25));
-    }
-    .n-card .card-top-band .bull-plus {
-      font-size: 0.55rem;
-      font-weight: 900;
-      color: #fff;
-      margin-left: 1px;
-    }
-
-    /* 中央の数字 */
-    .n-card .card-body {
-      flex: 1;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      background: radial-gradient(circle at 50% 50%, var(--c-tint, rgba(0,0,0,0.03)) 0%, transparent 72%);
-    }
-    .n-card .card-body::before {
+    .n-card::before {
       content: "";
       position: absolute;
       inset: 3px;
       border-radius: 5px;
-      border: 1px solid var(--c-main, #64748b);
-      opacity: 0.2;
+      border: 1px solid currentColor;
+      opacity: 0.18;
       pointer-events: none;
     }
-    .n-card .center-num {
-      font-size: clamp(1rem, 3vw, 1.35rem);
-      font-weight: 900;
-      line-height: 1;
-      letter-spacing: -0.04em;
-      color: var(--c-dark, #0f172a);
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+
+    .n-card.card-pop {
+      animation: cardPop 0.45s cubic-bezier(.18,1.45,.38,1);
+    }
+    @keyframes cardPop {
+      0% { transform: scale(0.45) translateY(-18px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
     }
 
-    /* 5段階カラーテーマ */
+    .n-card .corner-tl,
+    .n-card .corner-br {
+      position: absolute;
+      font-size: 0.56rem;
+      font-weight: 900;
+      line-height: 1;
+      opacity: 0.88;
+    }
+    .n-card .corner-tl { top: 4px; left: 5px; }
+    .n-card .corner-br { bottom: 4px; right: 5px; transform: rotate(180deg); }
+
+    .n-card .center-num {
+      font-size: clamp(1rem, 2.9vw, 1.3rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      z-index: 1;
+      margin-top: 2px;
+    }
+
+    .n-card .bull-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5px;
+      max-width: 82%;
+      margin-top: 3px;
+      z-index: 1;
+    }
+    .n-card .bull-strip svg {
+      width: clamp(8px, 1.8vw, 10.5px);
+      height: clamp(8px, 1.8vw, 10.5px);
+      fill: var(--bull-color, currentColor);
+    }
+
+    /* 5段階カラーテーマ（添付画像の配色を忠実再現） */
     .bull-1 {
-      --c-main: #64748b;
-      --c-dark: #1e293b;
-      --c-grad: linear-gradient(135deg, #64748b, #475569);
-      --c-tint: rgba(100, 116, 139, 0.08);
+      background: linear-gradient(160deg, #ffffff 0%, #eef2f6 100%);
+      border-color: #cbd5e1;
+      color: #0f172a;
+      --bull-color: #334155;
     }
     .bull-2 {
-      --c-main: #16a34a;
-      --c-dark: #14532d;
-      --c-grad: linear-gradient(135deg, #22c55e, #15803d);
-      --c-tint: rgba(34, 197, 94, 0.14);
+      background: linear-gradient(160deg, #167a5b 0%, #0f5c43 100%);
+      border-color: #34d399;
+      color: #ffffff;
+      --bull-color: #a7f3d0;
     }
     .bull-3 {
-      --c-main: #2563eb;
-      --c-dark: #1e3a8a;
-      --c-grad: linear-gradient(135deg, #3b82f6, #1d4ed8);
-      --c-tint: rgba(59, 130, 246, 0.14);
+      background: linear-gradient(160deg, #2b4de0 0%, #1d36b0 100%);
+      border-color: #facc15;
+      color: #ffffff;
+      --bull-color: #fde047;
     }
     .bull-5 {
-      --c-main: #ea580c;
-      --c-dark: #9a3412;
-      --c-grad: linear-gradient(135deg, #f97316, #c2410c);
-      --c-tint: rgba(249, 115, 22, 0.16);
+      background: linear-gradient(160deg, #c81e1e 0%, #991b1b 100%);
+      border-color: #facc15;
+      color: #ffffff;
+      --bull-color: #fde047;
     }
     .bull-7 {
-      --c-main: #9333ea;
-      --c-dark: #581c87;
-      --c-grad: linear-gradient(135deg, #a855f7, #7e22ce);
-      --c-tint: rgba(168, 85, 247, 0.18);
-      box-shadow:
-        0 4px 0 rgba(88, 28, 135, 0.45),
-        0 0 14px rgba(168, 85, 247, 0.55);
+      background: linear-gradient(160deg, #7e22ce 0%, #581c87 100%);
+      border-color: #fde047;
+      color: #ffffff;
+      --bull-color: #fde047;
+      box-shadow: 0 0 12px rgba(192, 132, 252, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.45);
     }
 
     /* 手札ドック */
@@ -697,7 +690,7 @@
       }
     }
     .hand-grid .n-card {
-      max-height: 68px;
+      max-height: 70px;
       cursor: pointer;
       transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.15s;
     }
@@ -767,7 +760,7 @@
       opacity: 0;
       z-index: 800;
     }
-    #penaltyFlash.active { animation: flashRed 0.9s ease-out forwards; }
+    #penaltyFlash.active { animation: flashRed 1.1s ease-out forwards; }
     @keyframes flashRed { 0% { opacity: 0; } 18% { opacity: 1; } 100% { opacity: 0; } }
 
     #penaltyOverlay {
@@ -780,13 +773,13 @@
       z-index: 850;
       opacity: 0;
     }
-    #penaltyOverlay.active { animation: popPenalty 1.5s ease-out forwards; }
+    #penaltyOverlay.active { animation: popPenalty 2s ease-out forwards; }
     @keyframes popPenalty {
       0% { opacity: 0; transform: scale(0.6); }
-      18% { opacity: 1; transform: scale(1.08); }
-      30% { opacity: 1; transform: scale(1); }
-      80% { opacity: 1; transform: scale(1); }
-      100% { opacity: 0; transform: translateY(-24px) scale(0.95); }
+      14% { opacity: 1; transform: scale(1.06); }
+      24% { opacity: 1; transform: scale(1); }
+      82% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: translateY(-20px) scale(0.95); }
     }
     .penalty-banner {
       background: linear-gradient(135deg, rgba(185, 28, 28, 0.96), rgba(127, 29, 29, 0.98));
@@ -796,8 +789,13 @@
       text-align: center;
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
     }
-    .penalty-banner .p-title { font-size: 1.1rem; font-weight: 900; color: #fecaca; }
-    .penalty-banner .p-pts { font-size: 2.2rem; font-weight: 900; color: #fff; line-height: 1.1; margin-top: 4px; }
+    .penalty-banner.other-player {
+      background: linear-gradient(135deg, rgba(180, 83, 9, 0.95), rgba(120, 53, 15, 0.97));
+      border-color: #fde68a;
+    }
+    .penalty-banner .p-title { font-size: 1.05rem; font-weight: 900; color: #fecaca; }
+    .penalty-banner.other-player .p-title { color: #fef3c7; }
+    .penalty-banner .p-pts { font-size: 2.1rem; font-weight: 900; color: #fff; line-height: 1.1; margin-top: 4px; }
 
     .flying-bull {
       position: fixed;
@@ -808,7 +806,7 @@
       pointer-events: none;
       z-index: 840;
       fill: #fca5a5;
-      animation: flyBull 1.1s cubic-bezier(.15,.85,.35,1) forwards;
+      animation: flyBull 1.2s cubic-bezier(.15,.85,.35,1) forwards;
     }
     @keyframes flyBull {
       0% { opacity: 1; transform: translate(-50%, -50%) scale(0.5) rotate(0deg); }
@@ -1017,8 +1015,8 @@
   <!-- 引き取り演出 -->
   <div id="penaltyFlash"></div>
   <div id="penaltyOverlay">
-    <div class="penalty-banner">
-      <div class="p-title">💥 引き取り！</div>
+    <div id="penaltyBannerBox" class="penalty-banner">
+      <div class="p-title" id="penaltyTitleText">💥 引き取り！</div>
       <div class="p-pts" id="penaltyPtsText">+0 失点</div>
     </div>
   </div>
@@ -1108,6 +1106,8 @@
       logTickerText: document.getElementById("logTickerText"),
       penaltyFlash: document.getElementById("penaltyFlash"),
       penaltyOverlay: document.getElementById("penaltyOverlay"),
+      penaltyBannerBox: document.getElementById("penaltyBannerBox"),
+      penaltyTitleText: document.getElementById("penaltyTitleText"),
       penaltyPtsText: document.getElementById("penaltyPtsText"),
       logModal: document.getElementById("logModal"),
       logList: document.getElementById("logList"),
@@ -1298,7 +1298,7 @@
     }
 
     // ==========================================
-    // ポーリング & リプレイ制御
+    // ポーリング & ゆったりリプレイ再生
     // ==========================================
     function enterGameView(roomId) {
       state.roomId = roomId;
@@ -1339,7 +1339,6 @@
         state.lastUpdatedAt = res.room.updatedAt;
         state.latestData = res;
 
-        // 新しいターン結果のリプレイがあればステップ再生を実行
         const replay = res.room.replay;
         if (replay && replay.id && replay.id !== state.lastReplayId && replay.steps && replay.steps.length > 0) {
           state.lastReplayId = replay.id;
@@ -1353,67 +1352,85 @@
     }
 
     /**
-     * 提出フェーズ終了後の「全員オープン → 1枚ずつ配置」リプレイ再生
+     * ゆっくり＆分かりやすい「全員オープン → 予告 → 配置/引き取り」2段階リプレイ
      */
     async function playTurnReplay(replay, finalRoom, finalPlayers) {
       state.isReplaying = true;
       state.skipReplayFlag = false;
 
-      // リプレイ中は手札操作を隠す
       el.handDock.classList.add("hidden");
       el.waitingPanel.classList.add("hidden");
       el.boardRows.classList.remove("hidden");
       el.revealTray.classList.remove("hidden");
 
-      // バナーをリプレイ表示に
       el.phaseBanner.className = "phase-bar reveal";
       el.phaseBanner.textContent = "🃏 カードオープン！小さい順に配置します";
 
-      // 初期盤面を描画
-      renderBoardRows(replay.initialRows, false, -1, false, null);
+      let currentRows = replay.initialRows;
+      renderBoardRows(currentRows, false, -1, false, null);
 
-      // 全員の提出カードをオープン表示
+      // 1. 全員の提出カードをじっくり見せる（2.2秒）
       renderRevealCards(replay.played, -1, new Set());
-      el.revealStatusText.textContent = "🃏 今回全員が出したカード";
+      el.revealStatusText.textContent = "🃏 全員のカードが出揃いました！";
 
-      if (!(await waitInterruptible(1400))) {
+      if (!(await waitInterruptible(2200))) {
         finishReplay(finalRoom, finalPlayers);
         return;
       }
 
       const doneCards = new Set();
 
-      // 1ステップずつ列へ配置
+      // 2. 1枚ずつ「予告 → 配置」の2段階でゆっくり再生
       for (let i = 0; i < replay.steps.length; i++) {
         if (state.skipReplayFlag) break;
         const step = replay.steps[i];
         const playedIdx = replay.played.findIndex(p => p.card === step.card);
 
+        // 対象カードをトレイ上でハイライト
         renderRevealCards(replay.played, playedIdx, doneCards);
 
         if (step.type === "waitChoose") {
-          el.revealStatusText.textContent = `⚠️ ${step.name}の「${step.card}」は最小値！列を選択します`;
-          await waitInterruptible(1100);
+          el.revealStatusText.textContent = `⚠️ ${step.name}の「${step.card}」はどの列にも置けません！`;
+          await waitInterruptible(1600);
           break;
         }
 
-        if (step.type === "place") {
-          el.revealStatusText.textContent = `➡️ ${step.name}の「${step.card}」→ ${step.rowIdx + 1}列目へ`;
-          renderBoardRows(step.rowsAfter, false, step.rowIdx, false, step.card);
+        // ステップA：予告（どの列に入るか先に光らせる）
+        const isPenalty = step.type !== "place";
+        el.revealStatusText.textContent = isPenalty
+          ? `⚠️ ${step.name}の「${step.card}」→ ${step.rowIdx + 1}列目を引き取り！`
+          : `👀 ${step.name}の「${step.card}」→ ${step.rowIdx + 1}列目へ...`;
+        renderBoardRows(currentRows, false, step.rowIdx, isPenalty, null);
+
+        if (!(await waitInterruptible(850))) break;
+
+        // ステップB：配置＆効果発火
+        currentRows = step.rowsAfter;
+        if (!isPenalty) {
+          el.revealStatusText.textContent = `➡️ ${step.name}が「${step.card}」を${step.rowIdx + 1}列目に配置`;
+          renderBoardRows(currentRows, false, step.rowIdx, false, step.card);
+          doneCards.add(step.card);
+          renderRevealCards(replay.played, playedIdx, doneCards);
+          if (!(await waitInterruptible(1150))) break;
         } else {
           const reason = step.type === "take6" ? "6枚目で引き取り！" : "最小カードで引き取り！";
           el.revealStatusText.textContent = `💥 ${step.name}が${step.rowIdx + 1}列目を${reason} (+${step.penalty}失点)`;
-          renderBoardRows(step.rowsAfter, false, step.rowIdx, true, step.card);
+          renderBoardRows(currentRows, false, step.rowIdx, true, step.card);
+          doneCards.add(step.card);
+          renderRevealCards(replay.played, playedIdx, doneCards);
 
-          // 自分が引き取った場合は派手な演出を発火
-          if (step.playerId === state.playerId && step.penalty > 0) {
-            triggerPenaltyEffect(step.penalty);
+          // 自分・他人問わず分かりやすく引き取りテロップを表示
+          if (step.penalty > 0) {
+            const isMe = step.playerId === state.playerId;
+            triggerPenaltyEffect(step.penalty, isMe, step.name);
           }
+          if (!(await waitInterruptible(2200))) break;
         }
+      }
 
-        doneCards.add(step.card);
-        const delay = step.type === "place" ? 850 : 1450;
-        if (!(await waitInterruptible(delay))) break;
+      // 最後の余韻
+      if (!state.skipReplayFlag) {
+        await waitInterruptible(700);
       }
 
       finishReplay(finalRoom, finalPlayers);
@@ -1616,45 +1633,48 @@
 
     function renderCardHtml(num, extraClass = "") {
       const bulls = getBullHeads(num);
-      const iconsCount = Math.min(bulls, 5);
       let bullHtml = "";
-      for (let i = 0; i < iconsCount; i++) bullHtml += BULL_SVG;
-      if (bulls > 5) bullHtml += `<span class="bull-plus">+${bulls - 5}</span>`;
+      for (let i = 0; i < bulls; i++) bullHtml += BULL_SVG;
 
       return `
         <div class="n-card bull-${bulls} ${extraClass}" data-card="${num}">
-          <div class="card-top-band">${bullHtml}</div>
-          <div class="card-body">
-            <span class="center-num">${num}</span>
-          </div>
+          <span class="corner-tl">${num}</span>
+          <span class="center-num">${num}</span>
+          <div class="bull-strip">${bullHtml}</div>
+          <span class="corner-br">${num}</span>
         </div>
       `;
     }
 
-    function triggerPenaltyEffect(points) {
+    function triggerPenaltyEffect(points, isMe, playerName) {
+      el.penaltyTitleText.textContent = isMe ? "💥 引き取り！" : `💥 ${playerName} が引き取り！`;
       el.penaltyPtsText.textContent = `+${points} 失点`;
+      el.penaltyBannerBox.classList.toggle("other-player", !isMe);
+
       el.penaltyFlash.classList.remove("active");
       el.penaltyOverlay.classList.remove("active");
       el.boardStage.classList.remove("board-shake");
-      void el.penaltyFlash.offsetWidth;
+      void el.penaltyOverlay.offsetWidth;
 
-      el.penaltyFlash.classList.add("active");
       el.penaltyOverlay.classList.add("active");
       el.boardStage.classList.add("board-shake");
 
-      const count = Math.min(Math.max(points, 4), 14);
-      for (let i = 0; i < count; i++) {
-        const div = document.createElement("div");
-        div.innerHTML = BULL_SVG;
-        const svg = div.firstElementChild;
-        svg.classList.add("flying-bull");
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
-        const dist = 110 + Math.random() * 140;
-        svg.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
-        svg.style.setProperty("--ty", `${Math.sin(angle) * dist}px`);
-        svg.style.setProperty("--rot", `${(Math.random() - 0.5) * 540}deg`);
-        document.body.appendChild(svg);
-        setTimeout(() => svg.remove(), 1150);
+      if (isMe) {
+        el.penaltyFlash.classList.add("active");
+        const count = Math.min(Math.max(points, 4), 14);
+        for (let i = 0; i < count; i++) {
+          const div = document.createElement("div");
+          div.innerHTML = BULL_SVG;
+          const svg = div.firstElementChild;
+          svg.classList.add("flying-bull");
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+          const dist = 110 + Math.random() * 140;
+          svg.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
+          svg.style.setProperty("--ty", `${Math.sin(angle) * dist}px`);
+          svg.style.setProperty("--rot", `${(Math.random() - 0.5) * 540}deg`);
+          document.body.appendChild(svg);
+          setTimeout(() => svg.remove(), 1250);
+        }
       }
     }
 
