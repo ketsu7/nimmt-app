@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ニムト オンライン</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --primary: #1d9bf0;
+      --primary-dark: #147cc2;
+      --danger: #e53935;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 120px;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .card-box {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: 1.4rem;
+      text-align: center;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      color: var(--muted);
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      margin-bottom: 10px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 6px 12px; font-size: 0.85rem; }
+
+    .hidden { display: none !important; }
+
+    /* ヘッダー */
+    .game-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .room-badge {
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .phase-banner {
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .phase-banner.alert {
+      background: var(--danger);
+      animation: pulse 1.4s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.8; }
+    }
+
+    /* プレイヤー一覧 */
+    .players-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 8px;
+    }
+    .player-chip {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      background: #f8fafc;
+    }
+    .player-chip.me { border-color: var(--primary); background: #f0f9ff; }
+    .player-chip.choosing { border-color: var(--danger); background: #fef2f2; }
+    .player-score { font-weight: 700; color: #b91c1c; }
+
+    /* 場の4列 */
+    .board-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .board-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: #f8fafc;
+      min-height: 76px;
+      overflow-x: auto;
+    }
+    .board-row.selectable {
+      border-color: var(--danger);
+      background: #fff5f5;
+      cursor: pointer;
+    }
+    .board-row.selectable:hover {
+      background: #fee2e2;
+    }
+    .row-meta {
+      min-width: 58px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .row-cards {
+      display: flex;
+      gap: 6px;
+      flex: 1;
+    }
+
+    /* ニムトカード */
+    .n-card {
+      width: 50px;
+      height: 68px;
+      border-radius: 8px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 2px;
+      font-weight: 800;
+      flex-shrink: 0;
+      user-select: none;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .n-card .num { font-size: 1.15rem; }
+    .n-card .bulls { font-size: 0.65rem; letter-spacing: -1px; }
+
+    /* 牛の数による色分け */
+    .bull-1 { border-color: #94a3b8; color: #1e293b; background: #ffffff; }
+    .bull-2 { border-color: #16a34a; color: #15803d; background: #f0fdf4; }
+    .bull-3 { border-color: #2563eb; color: #1d4ed8; background: #eff6ff; }
+    .bull-5 { border-color: #ea580c; color: #c2410c; background: #fff7ed; }
+    .bull-7 { border-color: #9333ea; color: #7e22ce; background: #faf5ff; }
+
+    /* 6枚目の警告枠 */
+    .slot-danger {
+      width: 50px;
+      height: 68px;
+      border-radius: 8px;
+      border: 2px dashed #fca5a5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      color: #ef4444;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* ログ */
+    .log-box {
+      max-height: 130px;
+      overflow-y: auto;
+      font-size: 0.85rem;
+      color: #334155;
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+    }
+    .log-item { padding: 2px 0; border-bottom: 1px dashed #e2e8f0; }
+    .log-item:last-child { border-bottom: none; }
+
+    /* 手札エリア（下部固定風） */
+    .hand-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    .hand-grid .n-card {
+      width: 56px;
+      height: 76px;
+      cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .hand-grid .n-card.selected {
+      transform: translateY(-8px);
+      box-shadow: 0 6px 14px rgba(29, 155, 240, 0.35);
+      outline: 3px solid var(--primary);
+    }
+    .hand-grid .n-card.disabled {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    .divider {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin: 14px 0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.9);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- ロビー画面 -->
+    <div id="lobbyView">
+      <div class="card-box">
+        <h1>🐮 ニムト オンライン</h1>
+        <label style="font-size:0.85rem; font-weight:700;">プレイヤー名</label>
+        <input type="text" id="playerNameInput" placeholder="例：たくみ" maxlength="12" />
+
+        <button class="btn-primary" id="createRoomBtn">新しい部屋を作る</button>
+
+        <div class="divider">または 部屋コードで参加</div>
+
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="roomIdInput" placeholder="4桁コード（例: A1B2）" maxlength="6" style="margin-bottom:0; text-transform:uppercase;" />
+          <button class="btn-secondary" id="joinRoomBtn" style="white-space:nowrap;">参加する</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ゲーム画面 -->
+    <div id="gameView" class="hidden">
+      <div class="card-box game-header">
+        <div>
+          <span class="room-badge" id="roomCodeBadge" title="タップでコピー">部屋: ----</span>
+          <span style="margin-left:8px; font-weight:700; font-size:0.9rem;" id="roundText">ラウンド 0</span>
+        </div>
+        <button class="btn-secondary btn-sm" id="leaveBtn">退室</button>
+      </div>
+
+      <div id="phaseBanner" class="phase-banner">読み込み中...</div>
+
+      <!-- プレイヤー一覧 -->
+      <div class="card-box">
+        <h2>プレイヤー（66点で終了）</h2>
+        <div id="playersGrid" class="players-grid"></div>
+      </div>
+
+      <!-- 開始・次ラウンドボタン（待機/終了時のみ表示） -->
+      <div id="actionCard" class="card-box hidden">
+        <button class="btn-primary" id="startGameBtn">ゲーム開始</button>
+      </div>
+
+      <!-- 場の4列 -->
+      <div id="boardCard" class="card-box hidden">
+        <h2 id="boardTitle">場の4列</h2>
+        <div id="boardRows" class="board-rows"></div>
+      </div>
+
+      <!-- 自分の手札 -->
+      <div id="handCard" class="card-box hidden">
+        <h2>あなたの手札</h2>
+        <div id="handGrid" class="hand-grid"></div>
+        <button class="btn-primary" id="submitCardBtn" disabled>カードを選んでください</button>
+      </div>
+
+      <!-- ログ -->
+      <div class="card-box">
+        <h2>進行ログ</h2>
+        <div id="logBox" class="log-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ==========================================
+    // ★ここにデプロイしたGASのウェブアプリURLを貼る
+    // ==========================================
+    const API_URL = "https://script.google.com/macros/s/AKfycbyyrhEBu-Q209RTNH7aZirXIOgkl6Jf-sCOiNIC-anSSPdawAuAFQwlCsNBlbzZAt2Cjw/exec";
+
+    // ローカル状態
+    const state = {
+      playerId: getOrCreatePlayerId(),
+      name: localStorage.getItem("nimmt_name") || "",
+      roomId: localStorage.getItem("nimmt_roomId") || "",
+      lastUpdatedAt: 0,
+      latestData: null,
+      draftCard: null,
+      pollTimer: null,
+      isBusy: false
+    };
+
+    // DOM参照
+    const el = {
+      lobbyView: document.getElementById("lobbyView"),
+      gameView: document.getElementById("gameView"),
+      playerNameInput: document.getElementById("playerNameInput"),
+      roomIdInput: document.getElementById("roomIdInput"),
+      createRoomBtn: document.getElementById("createRoomBtn"),
+      joinRoomBtn: document.getElementById("joinRoomBtn"),
+      roomCodeBadge: document.getElementById("roomCodeBadge"),
+      roundText: document.getElementById("roundText"),
+      leaveBtn: document.getElementById("leaveBtn"),
+      phaseBanner: document.getElementById("phaseBanner"),
+      playersGrid: document.getElementById("playersGrid"),
+      actionCard: document.getElementById("actionCard"),
+      startGameBtn: document.getElementById("startGameBtn"),
+      boardCard: document.getElementById("boardCard"),
+      boardTitle: document.getElementById("boardTitle"),
+      boardRows: document.getElementById("boardRows"),
+      handCard: document.getElementById("handCard"),
+      handGrid: document.getElementById("handGrid"),
+      submitCardBtn: document.getElementById("submitCardBtn"),
+      logBox: document.getElementById("logBox"),
+      toast: document.getElementById("toast")
+    };
+
+    // 初期化
+    el.playerNameInput.value = state.name;
+    if (state.roomId && state.name) {
+      enterGameView(state.roomId);
+    }
+
+    // イベント登録
+    el.createRoomBtn.addEventListener("click", handleCreateRoom);
+    el.joinRoomBtn.addEventListener("click", handleJoinRoom);
+    el.leaveBtn.addEventListener("click", handleLeaveRoom);
+    el.startGameBtn.addEventListener("click", handleStartGame);
+    el.submitCardBtn.addEventListener("click", handleSubmitCard);
+    el.roomCodeBadge.addEventListener("click", () => {
+      if (!state.roomId) return;
+      navigator.clipboard?.writeText(state.roomId);
+      showToast(`部屋コード「${state.roomId}」をコピーしました`);
+    });
+
+    // ==========================================
+    // API通信（CORSプリフライト回避のためtext/plain）
+    // ==========================================
+    async function callApi(payload) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error("通信エラーが発生しました");
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || "エラーが発生しました");
+      return json;
+    }
+
+    // ==========================================
+    // ユーザー操作ハンドラ
+    // ==========================================
+    async function handleCreateRoom() {
+      const name = el.playerNameInput.value.trim();
+      if (!name) return showToast("名前を入力してください");
+      setBusy(true);
+      try {
+        const res = await callApi({ action: "createRoom", playerId: state.playerId, name });
+        saveProfile(name, res.data.roomId);
+        enterGameView(res.data.roomId);
+      } catch (e) {
+        showToast(e.message);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function handleJoinRoom() {
+      const name = el.playerNameInput.value.trim();
+      const roomId = el.roomIdInput.value.trim().toUpperCase();
+      if (!name) return showToast("名前を入力してください");
+      if (!roomId) return showToast("部屋コードを入力してください");
+      setBusy(true);
+      try {
+        const res = await callApi({ action: "joinRoom", roomId, playerId: state.playerId, name });
+        saveProfile(name, res.data.roomId);
+        enterGameView(res.data.roomId);
+      } catch (e) {
+        showToast(e.message);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    function handleLeaveRoom() {
+      if (!confirm("部屋から退室しますか？")) return;
+      stopPolling();
+      state.roomId = "";
+      state.lastUpdatedAt = 0;
+      state.latestData = null;
+      state.draftCard = null;
+      localStorage.removeItem("nimmt_roomId");
+      el.gameView.classList.add("hidden");
+      el.lobbyView.classList.remove("hidden");
+    }
+
+    async function handleStartGame() {
+      setBusy(true);
+      try {
+        await callApi({ action: "startGame", roomId: state.roomId });
+        state.draftCard = null;
+        await fetchState(true);
+      } catch (e) {
+        showToast(e.message);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function handleSubmitCard() {
+      if (state.draftCard === null) return;
+      setBusy(true);
+      try {
+        await callApi({
+          action: "submitCard",
+          roomId: state.roomId,
+          playerId: state.playerId,
+          card: state.draftCard
+        });
+        showToast(`カード「${state.draftCard}」を提出しました`);
+        state.draftCard = null;
+        await fetchState(true);
+      } catch (e) {
+        showToast(e.message);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function handleChooseRow(rowIndex) {
+      if (state.isBusy) return;
+      if (!confirm(`${rowIndex + 1}列目を引き取りますか？`)) return;
+      setBusy(true);
+      try {
+        await callApi({
+          action: "chooseRow",
+          roomId: state.roomId,
+          playerId: state.playerId,
+          rowIndex
+        });
+        showToast(`${rowIndex + 1}列目を引き取りました`);
+        await fetchState(true);
+      } catch (e) {
+        showToast(e.message);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    // ==========================================
+    // ポーリング & 画面描画
+    // ==========================================
+    function enterGameView(roomId) {
+      state.roomId = roomId;
+      state.lastUpdatedAt = 0;
+      el.lobbyView.classList.add("hidden");
+      el.gameView.classList.remove("hidden");
+      el.roomCodeBadge.textContent = `部屋: ${roomId}`;
+      fetchState(true);
+      startPolling();
+    }
+
+    function startPolling() {
+      stopPolling();
+      state.pollTimer = setInterval(() => fetchState(false), 2500);
+    }
+
+    function stopPolling() {
+      if (state.pollTimer) {
+        clearInterval(state.pollTimer);
+        state.pollTimer = null;
+      }
+    }
+
+    async function fetchState(forceRender) {
+      if (!state.roomId) return;
+      try {
+        const res = await callApi({
+          action: "getState",
+          roomId: state.roomId,
+          playerId: state.playerId
+        });
+
+        // 状態に変化がなければ再描画をスキップ（選択中のチラつき防止）
+        if (!forceRender && res.room.updatedAt === state.lastUpdatedAt) {
+          return;
+        }
+        state.lastUpdatedAt = res.room.updatedAt;
+        state.latestData = res;
+        renderGame(res.room, res.players);
+      } catch (e) {
+        console.warn("Polling error:", e.message);
+      }
+    }
+
+    function renderGame(room, players) {
+      const me = players.find(p => p.playerId === state.playerId);
+      el.roundText.textContent = room.round > 0 ? `ラウンド ${room.round}` : "開始待ち";
+
+      // 1. フェーズバナー
+      el.phaseBanner.classList.remove("alert");
+      if (room.phase === "WAITING") {
+        el.phaseBanner.textContent = `参加者募集中（現在 ${players.length} 人）`;
+      } else if (room.phase === "SELECTING") {
+        el.phaseBanner.textContent = me?.hasSubmitted
+          ? `提出済み（${me.selectedCard}）— 他のプレイヤーを待っています...`
+          : "手札から1枚選んで提出してください";
+      } else if (room.phase === "CHOOSE_ROW") {
+        const chooser = players.find(p => p.playerId === room.chooserId);
+        if (room.chooserId === state.playerId) {
+          el.phaseBanner.textContent = "あなたの番です！引き取る列をタップしてください";
+          el.phaseBanner.classList.add("alert");
+        } else {
+          el.phaseBanner.textContent = `${chooser ? chooser.name : "誰か"} が引き取る列を選択中...`;
+        }
+      } else if (room.phase === "ROUND_END") {
+        el.phaseBanner.textContent = `ラウンド ${room.round} 終了！次のラウンドへ進めます`;
+      } else if (room.phase === "GAME_END") {
+        const sorted = [...players].sort((a, b) => a.score - b.score);
+        el.phaseBanner.textContent = `ゲーム終了！優勝：${sorted[0].name}（${sorted[0].score}失点）`;
+      }
+
+      // 2. プレイヤー一覧
+      el.playersGrid.innerHTML = players.map(p => {
+        const isMe = p.playerId === state.playerId;
+        const isChoosing = room.phase === "CHOOSE_ROW" && room.chooserId === p.playerId;
+        const statusIcon = room.phase === "SELECTING"
+          ? (p.hasSubmitted ? " ✅" : " ⏳")
+          : (isChoosing ? " 🎯" : "");
+        return `
+          <div class="player-chip ${isMe ? "me" : ""} ${isChoosing ? "choosing" : ""}">
+            <span>${escapeHtml(p.name)}${statusIcon}</span>
+            <span class="player-score">🐮${p.score}</span>
+          </div>
+        `;
+      }).join("");
+
+      // 3. 開始 / 次ラウンドボタン
+      if (["WAITING", "ROUND_END", "GAME_END"].includes(room.phase)) {
+        el.actionCard.classList.remove("hidden");
+        if (room.phase === "WAITING") {
+          el.startGameBtn.textContent = players.length < 2 ? "2人以上で開始できます" : "ゲーム開始";
+          el.startGameBtn.disabled = players.length < 2 || state.isBusy;
+        } else if (room.phase === "ROUND_END") {
+          el.startGameBtn.textContent = `ラウンド ${room.round + 1} を開始`;
+          el.startGameBtn.disabled = state.isBusy;
+        } else {
+          el.startGameBtn.textContent = "もう一度遊ぶ（スコアをリセット）";
+          el.startGameBtn.disabled = state.isBusy;
+        }
+      } else {
+        el.actionCard.classList.add("hidden");
+      }
+
+      // 4. 場の4列
+      if (room.rows && room.rows.length === 4) {
+        el.boardCard.classList.remove("hidden");
+        const canChooseRow = room.phase === "CHOOSE_ROW" && room.chooserId === state.playerId;
+        el.boardTitle.textContent = canChooseRow
+          ? "⚠️ 引き取る列をタップしてください"
+          : "場の4列（6枚目で引き取り）";
+
+        el.boardRows.innerHTML = room.rows.map((row, idx) => {
+          const rowBulls = row.reduce((sum, c) => sum + getBullHeads(c), 0);
+          const cardsHtml = row.map(c => renderCardHtml(c)).join("");
+          const dangerSlot = row.length === 5 ? `<div class="slot-danger">次で<br>引取!</div>` : "";
+          return `
+            <div class="board-row ${canChooseRow ? "selectable" : ""}" data-row="${idx}">
+              <div class="row-meta">
+                <div>${idx + 1}列目</div>
+                <div style="color:#b91c1c;">🐮${rowBulls}</div>
+              </div>
+              <div class="row-cards">${cardsHtml}${dangerSlot}</div>
+            </div>
+          `;
+        }).join("");
+
+        if (canChooseRow) {
+          el.boardRows.querySelectorAll(".board-row").forEach(rowEl => {
+            rowEl.addEventListener("click", () => handleChooseRow(Number(rowEl.dataset.row)));
+          });
+        }
+      } else {
+        el.boardCard.classList.add("hidden");
+      }
+
+      // 5. 自分の手札
+      if (me && me.hand && me.hand.length > 0 && ["SELECTING", "CHOOSE_ROW"].includes(room.phase)) {
+        el.handCard.classList.remove("hidden");
+        const canSelect = room.phase === "SELECTING" && !me.hasSubmitted;
+        if (!canSelect) state.draftCard = null;
+        renderHand(me.hand, canSelect, me.selectedCard);
+      } else if (me && me.hasSubmitted && room.phase === "SELECTING") {
+        // 最後の1枚を出した直後など
+        el.handCard.classList.remove("hidden");
+        renderHand([], false, me.selectedCard);
+      } else {
+        el.handCard.classList.add("hidden");
+      }
+
+      // 6. ログ（新しい順）
+      const logs = room.logs || [];
+      el.logBox.innerHTML = [...logs].reverse()
+        .map(line => `<div class="log-item">${escapeHtml(line)}</div>`)
+        .join("");
+    }
+
+    function renderHand(hand, canSelect, submittedCard) {
+      el.handGrid.innerHTML = hand.map(card => {
+        const isSelected = state.draftCard === card;
+        return renderCardHtml(card, `${isSelected ? "selected" : ""} ${!canSelect ? "disabled" : ""}`);
+      }).join("");
+
+      if (canSelect) {
+        el.handGrid.querySelectorAll(".n-card").forEach(cardEl => {
+          cardEl.addEventListener("click", () => {
+            state.draftCard = Number(cardEl.dataset.card);
+            renderHand(hand, canSelect, submittedCard);
+          });
+        });
+      }
+
+      if (submittedCard !== null) {
+        el.submitCardBtn.disabled = true;
+        el.submitCardBtn.textContent = `提出済み（${submittedCard}）`;
+      } else if (!canSelect) {
+        el.submitCardBtn.disabled = true;
+        el.submitCardBtn.textContent = "進行中...";
+      } else if (state.draftCard !== null) {
+        el.submitCardBtn.disabled = state.isBusy;
+        el.submitCardBtn.textContent = `「${state.draftCard}」を出す`;
+      } else {
+        el.submitCardBtn.disabled = true;
+        el.submitCardBtn.textContent = "カードを選んでください";
+      }
+    }
+
+    function renderCardHtml(num, extraClass = "") {
+      const bulls = getBullHeads(num);
+      const bullIcons = "🐮".repeat(Math.min(bulls, 5)) + (bulls > 5 ? `+${bulls - 5}` : "");
+      return `
+        <div class="n-card bull-${bulls} ${extraClass}" data-card="${num}">
+          <div class="num">${num}</div>
+          <div class="bulls">${bullIcons}</div>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // ユーティリティ
+    // ==========================================
+    function getBullHeads(num) {
+      if (num === 55) return 7;
+      if (num % 11 === 0) return 5;
+      if (num % 10 === 0) return 3;
+      if (num % 5 === 0) return 2;
+      return 1;
+    }
+
+    function getOrCreatePlayerId() {
+      let id = localStorage.getItem("nimmt_playerId");
+      if (!id) {
+        id = "p_" + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem("nimmt_playerId", id);
+      }
+      return id;
+    }
+
+    function saveProfile(name, roomId) {
+      state.name = name;
+      state.roomId = roomId;
+      localStorage.setItem("nimmt_name", name);
+      localStorage.setItem("nimmt_roomId", roomId);
+    }
+
+    function setBusy(flag) {
+      state.isBusy = flag;
+      el.createRoomBtn.disabled = flag;
+      el.joinRoomBtn.disabled = flag;
+      el.startGameBtn.disabled = flag;
+      if (flag) el.submitCardBtn.disabled = true;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.toast.classList.remove("show"), 2500);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
