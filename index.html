@@ -16,10 +16,9 @@
       --felt-top: #0f3a2e;
       --felt-mid: #0a2920;
       --felt-bot: #071b16;
-      --panel-bg: rgba(10, 22, 19, 0.78);
+      --panel-bg: rgba(10, 22, 19, 0.8);
       --panel-border: rgba(255, 255, 255, 0.12);
       --gold: #f5c542;
-      --gold-dim: #b88b1e;
       --accent: #38bdf8;
       --danger: #ef4444;
       --text-main: #f8fafc;
@@ -217,7 +216,6 @@
       position: relative;
     }
 
-    /* 1. トップバー */
     .top-bar {
       display: flex;
       align-items: center;
@@ -266,9 +264,7 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .icon-btn:hover { background: rgba(255, 255, 255, 0.18); }
 
-    /* 2. フェーズバナー */
     .phase-bar {
       flex-shrink: 0;
       text-align: center;
@@ -278,7 +274,6 @@
       border: 1px solid rgba(255, 255, 255, 0.1);
       font-size: 0.84rem;
       font-weight: 800;
-      letter-spacing: 0.02em;
     }
     .phase-bar.alert {
       background: linear-gradient(90deg, rgba(220, 38, 38, 0.85), rgba(185, 28, 28, 0.9));
@@ -286,12 +281,17 @@
       color: #fff;
       animation: pulseAlert 1.2s infinite;
     }
+    .phase-bar.reveal {
+      background: linear-gradient(90deg, rgba(217, 119, 6, 0.85), rgba(180, 83, 9, 0.92));
+      border-color: #fde68a;
+      color: #fff;
+    }
     @keyframes pulseAlert {
       0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
       50% { box-shadow: 0 0 16px 3px rgba(239, 68, 68, 0.7); }
     }
 
-    /* 3. プレイヤースコアバー（2段レイアウト・フルネーム表示） */
+    /* プレイヤースコアバー */
     .players-bar {
       flex-shrink: 0;
       display: flex;
@@ -308,7 +308,6 @@
       display: flex;
       flex-direction: column;
       gap: 3px;
-      transition: transform 0.2s, border-color 0.2s;
     }
     .player-chip.me {
       border-color: rgba(56, 189, 248, 0.7);
@@ -318,15 +317,6 @@
       border-color: #f87171;
       background: rgba(185, 28, 28, 0.35);
     }
-    .player-chip.score-bump {
-      animation: scoreBump 0.6s ease;
-    }
-    @keyframes scoreBump {
-      0% { transform: scale(1); }
-      35% { transform: scale(1.12); border-color: #ef4444; background: rgba(239, 68, 68, 0.55); }
-      100% { transform: scale(1); }
-    }
-
     .p-row-top {
       display: flex;
       align-items: center;
@@ -340,10 +330,7 @@
       word-break: break-all;
       line-height: 1.15;
     }
-    .p-status {
-      font-size: 0.72rem;
-      flex-shrink: 0;
-    }
+    .p-status { font-size: 0.72rem; flex-shrink: 0; }
     .p-row-bot {
       display: flex;
       align-items: center;
@@ -372,7 +359,77 @@
     }
     .p-score-badge svg { width: 12px; height: 12px; fill: #fca5a5; }
 
-    /* 4. メイン盤面エリア */
+    /* =========================================
+       リプレイ（全員オープン）トレイ
+    ========================================= */
+    .reveal-tray {
+      flex-shrink: 0;
+      background: rgba(9, 24, 20, 0.92);
+      border: 1.5px solid rgba(245, 197, 66, 0.55);
+      border-radius: 12px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .reveal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #fde68a;
+    }
+    .reveal-skip-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: none;
+      color: #fff;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .reveal-cards {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .reveal-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      width: 58px;
+      transition: transform 0.22s, opacity 0.25s;
+    }
+    .reveal-item .r-name {
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: #e2e8f0;
+      max-width: 58px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .reveal-item .n-card {
+      max-height: 64px;
+    }
+    .reveal-item.active {
+      transform: translateY(-5px) scale(1.08);
+    }
+    .reveal-item.active .n-card {
+      outline: 2.5px solid var(--gold);
+      box-shadow: 0 0 16px rgba(245, 197, 66, 0.7);
+    }
+    .reveal-item.done {
+      opacity: 0.35;
+      transform: scale(0.92);
+    }
+
+    /* メイン盤面エリア */
     .board-stage {
       flex: 1;
       min-height: 0;
@@ -383,7 +440,6 @@
       position: relative;
     }
 
-    /* 待機パネル */
     .waiting-panel {
       background: var(--panel-bg);
       border: 1px solid var(--panel-border);
@@ -413,7 +469,7 @@
       max-width: 260px;
     }
 
-    /* 場の4列（スクロールなし均等6スロット） */
+    /* 場の4列 */
     .board-rows {
       display: flex;
       flex-direction: column;
@@ -438,9 +494,13 @@
       background: rgba(185, 28, 28, 0.26);
       box-shadow: 0 0 14px rgba(239, 68, 68, 0.28);
     }
-    .board-row.selectable:hover {
-      background: rgba(220, 38, 38, 0.38);
-      transform: scale(1.01);
+    .board-row.row-highlight {
+      border-color: var(--gold);
+      background: rgba(245, 197, 66, 0.14);
+    }
+    .board-row.row-penalty {
+      border-color: #ef4444;
+      background: rgba(220, 38, 38, 0.35);
     }
 
     .row-badge {
@@ -455,11 +515,7 @@
       height: 100%;
       min-height: 48px;
     }
-    .row-num {
-      font-size: 0.65rem;
-      font-weight: 800;
-      color: #cbd5e1;
-    }
+    .row-num { font-size: 0.65rem; font-weight: 800; color: #cbd5e1; }
     .row-bulls {
       display: inline-flex;
       align-items: center;
@@ -499,7 +555,7 @@
     }
 
     /* =========================================
-       リッチ・ニムトカード
+       プレビュー風・リッチボードゲームカード
     ========================================= */
     .n-card {
       position: relative;
@@ -507,95 +563,117 @@
       max-height: 74px;
       width: 100%;
       margin: 0 auto;
-      border-radius: 8px;
-      padding: 3px;
+      border-radius: 9px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 2px solid var(--c-main, #64748b);
+      box-shadow:
+        0 4px 0 rgba(0, 0, 0, 0.28),
+        0 6px 12px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.7);
-      border: 1.5px solid #cbd5e1;
-      background: linear-gradient(160deg, #ffffff 0%, #f1f5f9 100%);
-      color: #0f172a;
+      justify-content: space-between;
       overflow: hidden;
-    }
-    .n-card::before {
-      content: "";
-      position: absolute;
-      inset: 3px;
-      border-radius: 5px;
-      border: 1px solid currentColor;
-      opacity: 0.18;
-      pointer-events: none;
+      color: var(--c-dark, #1e293b);
     }
 
-    .n-card .corner-tl,
-    .n-card .corner-br {
-      position: absolute;
-      font-size: 0.52rem;
-      font-weight: 900;
-      line-height: 1;
-      opacity: 0.65;
+    .n-card.card-pop {
+      animation: cardPop 0.35s cubic-bezier(.2,1.4,.4,1);
     }
-    .n-card .corner-tl { top: 4px; left: 5px; }
-    .n-card .corner-br { bottom: 4px; right: 5px; transform: rotate(180deg); }
-
-    .n-card .center-num {
-      font-size: clamp(0.95rem, 2.8vw, 1.25rem);
-      font-weight: 900;
-      line-height: 1;
-      letter-spacing: -0.03em;
-      z-index: 1;
+    @keyframes cardPop {
+      0% { transform: scale(0.5) translateY(-14px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
     }
 
-    .n-card .bull-strip {
+    /* 上部カラー帯（牛アイコン表示） */
+    .n-card .card-top-band {
+      width: 100%;
+      background: var(--c-grad, linear-gradient(135deg, #64748b, #475569));
+      padding: 3px 2px;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 1px;
-      margin-top: 3px;
-      z-index: 1;
+      min-height: 15px;
     }
-    .n-card .bull-strip svg {
-      width: clamp(7px, 1.7vw, 10px);
-      height: clamp(7px, 1.7vw, 10px);
-      fill: currentColor;
+    .n-card .card-top-band svg {
+      width: clamp(7px, 1.6vw, 9px);
+      height: clamp(7px, 1.6vw, 9px);
+      fill: #ffffff;
+      filter: drop-shadow(0 1px 1px rgba(0,0,0,0.25));
     }
-    .n-card .bull-count-text {
-      font-size: 0.58rem;
+    .n-card .card-top-band .bull-plus {
+      font-size: 0.55rem;
       font-weight: 900;
+      color: #fff;
       margin-left: 1px;
+    }
+
+    /* 中央の数字 */
+    .n-card .card-body {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: radial-gradient(circle at 50% 50%, var(--c-tint, rgba(0,0,0,0.03)) 0%, transparent 72%);
+    }
+    .n-card .card-body::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 5px;
+      border: 1px solid var(--c-main, #64748b);
+      opacity: 0.2;
+      pointer-events: none;
+    }
+    .n-card .center-num {
+      font-size: clamp(1rem, 3vw, 1.35rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      color: var(--c-dark, #0f172a);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
     }
 
     /* 5段階カラーテーマ */
     .bull-1 {
-      background: linear-gradient(160deg, #ffffff 0%, #e2e8f0 100%);
-      border-color: #94a3b8;
-      color: #1e293b;
+      --c-main: #64748b;
+      --c-dark: #1e293b;
+      --c-grad: linear-gradient(135deg, #64748b, #475569);
+      --c-tint: rgba(100, 116, 139, 0.08);
     }
     .bull-2 {
-      background: linear-gradient(160deg, #ecfdf5 0%, #bbf7d0 100%);
-      border-color: #16a34a;
-      color: #14532d;
+      --c-main: #16a34a;
+      --c-dark: #14532d;
+      --c-grad: linear-gradient(135deg, #22c55e, #15803d);
+      --c-tint: rgba(34, 197, 94, 0.14);
     }
     .bull-3 {
-      background: linear-gradient(160deg, #eff6ff 0%, #bfdbfe 100%);
-      border-color: #2563eb;
-      color: #1e3a8a;
+      --c-main: #2563eb;
+      --c-dark: #1e3a8a;
+      --c-grad: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      --c-tint: rgba(59, 130, 246, 0.14);
     }
     .bull-5 {
-      background: linear-gradient(160deg, #fff7ed 0%, #fed7aa 100%);
-      border-color: #ea580c;
-      color: #9a3412;
+      --c-main: #ea580c;
+      --c-dark: #9a3412;
+      --c-grad: linear-gradient(135deg, #f97316, #c2410c);
+      --c-tint: rgba(249, 115, 22, 0.16);
     }
     .bull-7 {
-      background: linear-gradient(160deg, #faf5ff 0%, #e9d5ff 100%);
-      border-color: #9333ea;
-      color: #581c87;
-      box-shadow: 0 0 10px rgba(168, 85, 247, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      --c-main: #9333ea;
+      --c-dark: #581c87;
+      --c-grad: linear-gradient(135deg, #a855f7, #7e22ce);
+      --c-tint: rgba(168, 85, 247, 0.18);
+      box-shadow:
+        0 4px 0 rgba(88, 28, 135, 0.45),
+        0 0 14px rgba(168, 85, 247, 0.55);
     }
 
-    /* 5. 下部手札ドック */
+    /* 手札ドック */
     .hand-dock {
       flex-shrink: 0;
       background: var(--panel-bg);
@@ -607,35 +685,32 @@
       gap: 7px;
       backdrop-filter: blur(8px);
     }
-
     .hand-grid {
       display: grid;
       grid-template-columns: repeat(10, minmax(0, 1fr));
-      gap: 4px;
+      gap: 5px;
     }
     @media (max-width: 520px) {
       .hand-grid {
         grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: 5px;
+        gap: 6px;
       }
     }
-
     .hand-grid .n-card {
       max-height: 68px;
       cursor: pointer;
       transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.15s;
     }
     .hand-grid .n-card.selected {
-      transform: translateY(-7px) scale(1.05);
-      box-shadow: 0 8px 18px rgba(56, 189, 248, 0.55);
+      transform: translateY(-7px) scale(1.06);
       outline: 2.5px solid var(--accent);
+      box-shadow: 0 8px 18px rgba(56, 189, 248, 0.55);
       z-index: 3;
     }
     .hand-grid .n-card.disabled {
       opacity: 0.45;
       pointer-events: none;
     }
-
     .hand-footer {
       display: flex;
       align-items: center;
@@ -647,7 +722,7 @@
       font-size: 0.88rem;
     }
 
-    /* 6. 1行ログティッカー */
+    /* 1行ログティッカー */
     .log-ticker {
       flex-shrink: 0;
       display: flex;
@@ -674,9 +749,7 @@
       font-size: 0.7rem;
     }
 
-    /* =========================================
-       引き取りペナルティ演出
-    ========================================= */
+    /* 引き取り演出 */
     .board-shake {
       animation: shakeAnim 0.48s cubic-bezier(.36,.07,.19,.97) both;
     }
@@ -686,7 +759,6 @@
       30%, 50%, 70% { transform: translate3d(-7px, 0, 0); }
       40%, 60% { transform: translate3d(7px, 0, 0); }
     }
-
     #penaltyFlash {
       position: fixed;
       inset: 0;
@@ -695,14 +767,8 @@
       opacity: 0;
       z-index: 800;
     }
-    #penaltyFlash.active {
-      animation: flashRed 0.9s ease-out forwards;
-    }
-    @keyframes flashRed {
-      0% { opacity: 0; }
-      18% { opacity: 1; }
-      100% { opacity: 0; }
-    }
+    #penaltyFlash.active { animation: flashRed 0.9s ease-out forwards; }
+    @keyframes flashRed { 0% { opacity: 0; } 18% { opacity: 1; } 100% { opacity: 0; } }
 
     #penaltyOverlay {
       position: fixed;
@@ -714,9 +780,7 @@
       z-index: 850;
       opacity: 0;
     }
-    #penaltyOverlay.active {
-      animation: popPenalty 1.65s ease-out forwards;
-    }
+    #penaltyOverlay.active { animation: popPenalty 1.5s ease-out forwards; }
     @keyframes popPenalty {
       0% { opacity: 0; transform: scale(0.6); }
       18% { opacity: 1; transform: scale(1.08); }
@@ -728,23 +792,12 @@
       background: linear-gradient(135deg, rgba(185, 28, 28, 0.96), rgba(127, 29, 29, 0.98));
       border: 2px solid #fca5a5;
       border-radius: 20px;
-      padding: 18px 30px;
+      padding: 16px 28px;
       text-align: center;
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
     }
-    .penalty-banner .p-title {
-      font-size: 1.15rem;
-      font-weight: 900;
-      color: #fecaca;
-    }
-    .penalty-banner .p-pts {
-      font-size: 2.3rem;
-      font-weight: 900;
-      color: #fff;
-      line-height: 1.1;
-      margin-top: 4px;
-      text-shadow: 0 3px 10px rgba(0,0,0,0.4);
-    }
+    .penalty-banner .p-title { font-size: 1.1rem; font-weight: 900; color: #fecaca; }
+    .penalty-banner .p-pts { font-size: 2.2rem; font-weight: 900; color: #fff; line-height: 1.1; margin-top: 4px; }
 
     .flying-bull {
       position: fixed;
@@ -755,7 +808,6 @@
       pointer-events: none;
       z-index: 840;
       fill: #fca5a5;
-      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.5));
       animation: flyBull 1.1s cubic-bezier(.15,.85,.35,1) forwards;
     }
     @keyframes flyBull {
@@ -763,9 +815,7 @@
       100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.3) rotate(var(--rot)); }
     }
 
-    /* =========================================
-       モーダル共通（ログ・順位リザルト）
-    ========================================= */
+    /* モーダル共通 */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -791,17 +841,8 @@
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
       overflow: hidden;
     }
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .modal-title {
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 900;
-      color: #fff;
-    }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; }
+    .modal-title { margin: 0; font-size: 1.15rem; font-weight: 900; color: #fff; }
     .modal-close {
       background: rgba(255, 255, 255, 0.1);
       border: none;
@@ -813,14 +854,7 @@
       cursor: pointer;
     }
 
-    /* ログリスト */
-    .log-list {
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding-right: 4px;
-    }
+    .log-list { overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
     .log-line {
       font-size: 0.82rem;
       color: #e2e8f0;
@@ -830,19 +864,8 @@
       border-left: 3px solid rgba(56, 189, 248, 0.6);
     }
 
-    /* リザルト（順位）モーダル */
-    .result-sub {
-      text-align: center;
-      font-size: 0.82rem;
-      color: #cbd5e1;
-      margin-top: -6px;
-    }
-    .rank-list {
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .result-sub { text-align: center; font-size: 0.82rem; color: #cbd5e1; margin-top: -6px; }
+    .rank-list { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
     .rank-row {
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(255, 255, 255, 0.1);
@@ -855,62 +878,19 @@
     .rank-row.rank-1 {
       background: linear-gradient(135deg, rgba(245, 197, 66, 0.22), rgba(217, 119, 6, 0.14));
       border-color: rgba(245, 197, 66, 0.75);
-      box-shadow: 0 0 18px rgba(245, 197, 66, 0.18);
     }
-    .rank-row.is-me {
-      outline: 1.5px solid var(--accent);
-    }
-    .rank-main {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .rank-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .rank-medal {
-      font-size: 1.15rem;
-      font-weight: 900;
-      min-width: 28px;
-      text-align: center;
-    }
-    .rank-name {
-      font-size: 0.95rem;
-      font-weight: 800;
-      color: #fff;
-    }
-    .rank-right {
-      text-align: right;
-    }
-    .rank-pts {
-      font-size: 1rem;
-      font-weight: 900;
-      color: #fecaca;
-    }
-    .rank-diff {
-      font-size: 0.7rem;
-      color: var(--text-muted);
-    }
-    .rank-bar-bg {
-      width: 100%;
-      height: 6px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
-      overflow: hidden;
-    }
-    .rank-bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #f59e0b, #ef4444);
-    }
-    .rank-row.rank-1 .rank-bar-fill {
-      background: linear-gradient(90deg, #fde047, #f59e0b);
-    }
+    .rank-row.is-me { outline: 1.5px solid var(--accent); }
+    .rank-main { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .rank-left { display: flex; align-items: center; gap: 8px; }
+    .rank-medal { font-size: 1.15rem; font-weight: 900; min-width: 28px; text-align: center; }
+    .rank-name { font-size: 0.95rem; font-weight: 800; color: #fff; }
+    .rank-right { text-align: right; }
+    .rank-pts { font-size: 1rem; font-weight: 900; color: #fecaca; }
+    .rank-diff { font-size: 0.7rem; color: var(--text-muted); }
+    .rank-bar-bg { width: 100%; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+    .rank-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #f59e0b, #ef4444); }
+    .rank-row.rank-1 .rank-bar-fill { background: linear-gradient(90deg, #fde047, #f59e0b); }
 
-    /* 紙吹雪 */
     .confetti-piece {
       position: fixed;
       top: -12px;
@@ -925,7 +905,6 @@
       100% { transform: translateY(105dvh) rotate(720deg); opacity: 0.2; }
     }
 
-    /* トースト */
     .toast {
       position: fixed;
       bottom: 22px;
@@ -949,9 +928,7 @@
 </head>
 <body>
 
-  <!-- =============================
-       ロビー画面
-  ============================== -->
+  <!-- ロビー画面 -->
   <div id="lobbyView">
     <div class="lobby-card">
       <div class="lobby-logo">
@@ -960,7 +937,6 @@
         <p>6 nimmt!</p>
       </div>
 
-      <!-- 招待リンク経由時のバナー -->
       <div id="inviteBanner" class="invite-banner hidden">
         部屋 <strong id="inviteRoomCodeText">----</strong> に招待されました
       </div>
@@ -968,18 +944,14 @@
       <label class="field-label" for="playerNameInput">プレイヤー名</label>
       <input type="text" id="playerNameInput" class="lobby-input" placeholder="名前を入力" maxlength="12" />
 
-      <!-- 招待リンク専用ボタン -->
       <div id="inviteActions" class="hidden">
         <button class="btn btn-gold" id="inviteJoinBtn">この部屋に参加する</button>
         <button class="btn btn-link" id="cancelInviteBtn">別の部屋を作る・探す</button>
       </div>
 
-      <!-- 通常ロビー操作 -->
       <div id="normalLobbyActions">
         <button class="btn btn-gold" id="createRoomBtn">新しい部屋を作る</button>
-
         <div class="divider">または 部屋コードで参加</div>
-
         <div class="join-row">
           <input type="text" id="roomIdInput" class="lobby-input" placeholder="4桁コード" maxlength="6" />
           <button class="btn btn-sky" id="joinRoomBtn" style="white-space:nowrap;">参加する</button>
@@ -988,11 +960,8 @@
     </div>
   </div>
 
-  <!-- =============================
-       ゲーム画面（1画面完結）
-  ============================== -->
+  <!-- ゲーム画面 -->
   <div id="gameView" class="hidden">
-    <!-- トップバー -->
     <div class="top-bar">
       <div class="top-left">
         <span class="room-pill" id="roomCodeBadge" title="タップで招待リンクをコピー">🔑 部屋: ----</span>
@@ -1004,15 +973,20 @@
       </div>
     </div>
 
-    <!-- フェーズバナー -->
     <div id="phaseBanner" class="phase-bar">読み込み中...</div>
 
-    <!-- プレイヤー一覧（2段チップ） -->
     <div id="playersGrid" class="players-bar"></div>
 
-    <!-- 中央盤面ステージ -->
+    <!-- リプレイ（全員オープン）トレイ -->
+    <div id="revealTray" class="reveal-tray hidden">
+      <div class="reveal-header">
+        <span id="revealStatusText">🃏 全員のカードがオープン！</span>
+        <button class="reveal-skip-btn" id="skipReplayBtn">スキップ ⏭</button>
+      </div>
+      <div id="revealCards" class="reveal-cards"></div>
+    </div>
+
     <div id="boardStage" class="board-stage">
-      <!-- 待機パネル -->
       <div id="waitingPanel" class="waiting-panel hidden">
         <div style="font-size:0.85rem; color:#cbd5e1; font-weight:700;">部屋コード（タップで招待URLコピー）</div>
         <div id="waitingCodeBig" class="waiting-code-big">----</div>
@@ -1024,11 +998,9 @@
         <button class="btn btn-gold" id="startGameBtn" style="max-width:260px;">ゲーム開始</button>
       </div>
 
-      <!-- 場の4列（6スロット固定グリッド） -->
       <div id="boardRows" class="board-rows hidden"></div>
     </div>
 
-    <!-- 手札ドック -->
     <div id="handDock" class="hand-dock hidden">
       <div id="handGrid" class="hand-grid"></div>
       <div class="hand-footer">
@@ -1036,14 +1008,13 @@
       </div>
     </div>
 
-    <!-- 1行ログティッカー -->
     <div id="logTicker" class="log-ticker">
       <span id="logTickerText" class="log-ticker-text">進行ログを読み込み中...</span>
       <span class="log-ticker-more">履歴 ›</span>
     </div>
   </div>
 
-  <!-- 引き取り演出オーバーレイ -->
+  <!-- 引き取り演出 -->
   <div id="penaltyFlash"></div>
   <div id="penaltyOverlay">
     <div class="penalty-banner">
@@ -1063,7 +1034,7 @@
     </div>
   </div>
 
-  <!-- 順位（リザルト）モーダル -->
+  <!-- 順位モーダル -->
   <div id="resultModal" class="modal-backdrop hidden">
     <div class="modal-box">
       <div class="modal-header">
@@ -1079,12 +1050,8 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    // ==========================================
-    // GAS バックエンド URL
-    // ==========================================
     const API_URL = "https://script.google.com/macros/s/AKfycbyyrhEBu-Q209RTNH7aZirXIOgkl6Jf-sCOiNIC-anSSPdawAuAFQwlCsNBlbzZAt2Cjw/exec";
 
-    // 牛ヘッドSVG
     const BULL_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.2c-.8 1.6-.6 3.5.5 4.9.4.5.7 1 .7 1.6v2.1c0 2.8 2.8 5.2 6.3 5.2s6.3-2.4 6.3-5.2v-2.1c0-.6.3-1.1.7-1.6 1.1-1.4 1.3-3.3.5-4.9-.3-.6-1.1-.6-1.4 0-.5 1-1.4 1.8-2.6 2.1-.9-.3-2.2-.5-3.5-.5s-2.6.2-3.5.5c-1.2-.3-2.1-1.1-2.6-2.1-.3-.6-1.1-.6-1.4 0zM9 12.2a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2zm6 0a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2zm-4.5 4.1h3c.4 0 .7.4.6.8-.3.9-1.1 1.4-2.1 1.4s-1.8-.5-2.1-1.4c-.1-.4.2-.8.6-.8z"/></svg>`;
 
     const state = {
@@ -1093,8 +1060,10 @@
       roomId: localStorage.getItem("nimmt_roomId") || "",
       inviteRoomId: "",
       lastUpdatedAt: 0,
+      lastReplayId: 0,
       lastResultShownAt: 0,
-      prevMyScore: null,
+      isReplaying: false,
+      skipReplayFlag: false,
       latestData: null,
       draftCard: null,
       pollTimer: null,
@@ -1120,6 +1089,10 @@
       leaveBtn: document.getElementById("leaveBtn"),
       phaseBanner: document.getElementById("phaseBanner"),
       playersGrid: document.getElementById("playersGrid"),
+      revealTray: document.getElementById("revealTray"),
+      revealStatusText: document.getElementById("revealStatusText"),
+      revealCards: document.getElementById("revealCards"),
+      skipReplayBtn: document.getElementById("skipReplayBtn"),
       boardStage: document.getElementById("boardStage"),
       waitingPanel: document.getElementById("waitingPanel"),
       waitingCodeBig: document.getElementById("waitingCodeBig"),
@@ -1159,6 +1132,7 @@
     el.startGameBtn.addEventListener("click", handleStartGame);
     el.resultActionBtn.addEventListener("click", handleStartGame);
     el.submitCardBtn.addEventListener("click", handleSubmitCard);
+    el.skipReplayBtn.addEventListener("click", () => { state.skipReplayFlag = true; });
 
     el.roomCodeBadge.addEventListener("click", copyInviteLink);
     el.waitingCodeBig.addEventListener("click", copyInviteLink);
@@ -1177,9 +1151,7 @@
       if (e.target === el.resultModal) el.resultModal.classList.add("hidden");
     });
 
-    // ==========================================
-    // 初期化（招待リンク対応）
-    // ==========================================
+    // 初期化
     (function init() {
       el.playerNameInput.value = state.name;
       const urlParams = new URLSearchParams(location.search);
@@ -1218,9 +1190,6 @@
       showToast(`招待URL（部屋 ${state.roomId}）をコピーしました`);
     }
 
-    // ==========================================
-    // API通信
-    // ==========================================
     async function callApi(payload) {
       const res = await fetch(API_URL, {
         method: "POST",
@@ -1233,9 +1202,7 @@
       return json;
     }
 
-    // ==========================================
     // ユーザー操作
-    // ==========================================
     async function handleCreateRoom() {
       const name = el.playerNameInput.value.trim();
       if (!name) return showToast("名前を入力してください");
@@ -1245,11 +1212,7 @@
         saveProfile(name, res.data.roomId);
         clearRoomQuery();
         enterGameView(res.data.roomId);
-      } catch (e) {
-        showToast(e.message);
-      } finally {
-        setBusy(false);
-      }
+      } catch (e) { showToast(e.message); } finally { setBusy(false); }
     }
 
     async function handleJoinRoom(targetRoomId) {
@@ -1263,11 +1226,7 @@
         saveProfile(name, res.data.roomId);
         exitInviteMode();
         enterGameView(res.data.roomId);
-      } catch (e) {
-        showToast(e.message);
-      } finally {
-        setBusy(false);
-      }
+      } catch (e) { showToast(e.message); } finally { setBusy(false); }
     }
 
     function handleLeaveRoom() {
@@ -1275,11 +1234,13 @@
       stopPolling();
       state.roomId = "";
       state.lastUpdatedAt = 0;
+      state.lastReplayId = 0;
       state.lastResultShownAt = 0;
-      state.prevMyScore = null;
+      state.isReplaying = false;
       state.latestData = null;
       state.draftCard = null;
       localStorage.removeItem("nimmt_roomId");
+      el.revealTray.classList.add("hidden");
       el.resultModal.classList.add("hidden");
       el.logModal.classList.add("hidden");
       el.gameView.classList.add("hidden");
@@ -1292,11 +1253,7 @@
         const res = await callApi({ action: "addCpu", roomId: state.roomId });
         showToast(`${res.data.cpuName} を追加しました`);
         await fetchState(true);
-      } catch (e) {
-        showToast(e.message);
-      } finally {
-        setBusy(false);
-      }
+      } catch (e) { showToast(e.message); } finally { setBusy(false); }
     }
 
     async function handleRemoveCpu() {
@@ -1305,11 +1262,7 @@
         const res = await callApi({ action: "removeCpu", roomId: state.roomId });
         showToast(`${res.data.removed} を削除しました`);
         await fetchState(true);
-      } catch (e) {
-        showToast(e.message);
-      } finally {
-        setBusy(false);
-      }
+      } catch (e) { showToast(e.message); } finally { setBusy(false); }
     }
 
     async function handleStartGame() {
@@ -1319,11 +1272,7 @@
         state.draftCard = null;
         el.resultModal.classList.add("hidden");
         await fetchState(true);
-      } catch (e) {
-        showToast(e.message);
-      } finally {
-        setBusy(false);
-      }
+      } catch (e) { showToast(e.message); } finally { setBusy(false); }
     }
 
     async function handleSubmitCard() {
@@ -1331,49 +1280,32 @@
       setBusy(true);
       try {
         const card = state.draftCard;
-        await callApi({
-          action: "submitCard",
-          roomId: state.roomId,
-          playerId: state.playerId,
-          card
-        });
+        await callApi({ action: "submitCard", roomId: state.roomId, playerId: state.playerId, card });
         showToast(`カード「${card}」を提出しました`);
         state.draftCard = null;
         await fetchState(true);
-      } catch (e) {
-        showToast(e.message);
-      } finally {
-        setBusy(false);
-      }
+      } catch (e) { showToast(e.message); } finally { setBusy(false); }
     }
 
     async function handleChooseRow(rowIndex) {
-      if (state.isBusy) return;
+      if (state.isBusy || state.isReplaying) return;
       if (!confirm(`${rowIndex + 1}列目を引き取りますか？`)) return;
       setBusy(true);
       try {
-        await callApi({
-          action: "chooseRow",
-          roomId: state.roomId,
-          playerId: state.playerId,
-          rowIndex
-        });
+        await callApi({ action: "chooseRow", roomId: state.roomId, playerId: state.playerId, rowIndex });
         await fetchState(true);
-      } catch (e) {
-        showToast(e.message);
-      } finally {
-        setBusy(false);
-      }
+      } catch (e) { showToast(e.message); } finally { setBusy(false); }
     }
 
     // ==========================================
-    // ポーリング & 画面描画
+    // ポーリング & リプレイ制御
     // ==========================================
     function enterGameView(roomId) {
       state.roomId = roomId;
       state.lastUpdatedAt = 0;
+      state.lastReplayId = 0;
       state.lastResultShownAt = 0;
-      state.prevMyScore = null;
+      state.isReplaying = false;
       el.lobbyView.classList.add("hidden");
       el.gameView.classList.remove("hidden");
       el.roomCodeBadge.textContent = `🔑 部屋: ${roomId}`;
@@ -1395,7 +1327,7 @@
     }
 
     async function fetchState(forceRender) {
-      if (!state.roomId) return;
+      if (!state.roomId || state.isReplaying) return;
       try {
         const res = await callApi({
           action: "getState",
@@ -1403,40 +1335,135 @@
           playerId: state.playerId
         });
 
-        if (!forceRender && res.room.updatedAt === state.lastUpdatedAt) {
-          return;
-        }
+        if (!forceRender && res.room.updatedAt === state.lastUpdatedAt) return;
         state.lastUpdatedAt = res.room.updatedAt;
         state.latestData = res;
-        renderGame(res.room, res.players);
+
+        // 新しいターン結果のリプレイがあればステップ再生を実行
+        const replay = res.room.replay;
+        if (replay && replay.id && replay.id !== state.lastReplayId && replay.steps && replay.steps.length > 0) {
+          state.lastReplayId = replay.id;
+          await playTurnReplay(replay, res.room, res.players);
+        } else {
+          renderGame(res.room, res.players);
+        }
       } catch (e) {
         console.warn("Polling error:", e.message);
       }
     }
 
+    /**
+     * 提出フェーズ終了後の「全員オープン → 1枚ずつ配置」リプレイ再生
+     */
+    async function playTurnReplay(replay, finalRoom, finalPlayers) {
+      state.isReplaying = true;
+      state.skipReplayFlag = false;
+
+      // リプレイ中は手札操作を隠す
+      el.handDock.classList.add("hidden");
+      el.waitingPanel.classList.add("hidden");
+      el.boardRows.classList.remove("hidden");
+      el.revealTray.classList.remove("hidden");
+
+      // バナーをリプレイ表示に
+      el.phaseBanner.className = "phase-bar reveal";
+      el.phaseBanner.textContent = "🃏 カードオープン！小さい順に配置します";
+
+      // 初期盤面を描画
+      renderBoardRows(replay.initialRows, false, -1, false, null);
+
+      // 全員の提出カードをオープン表示
+      renderRevealCards(replay.played, -1, new Set());
+      el.revealStatusText.textContent = "🃏 今回全員が出したカード";
+
+      if (!(await waitInterruptible(1400))) {
+        finishReplay(finalRoom, finalPlayers);
+        return;
+      }
+
+      const doneCards = new Set();
+
+      // 1ステップずつ列へ配置
+      for (let i = 0; i < replay.steps.length; i++) {
+        if (state.skipReplayFlag) break;
+        const step = replay.steps[i];
+        const playedIdx = replay.played.findIndex(p => p.card === step.card);
+
+        renderRevealCards(replay.played, playedIdx, doneCards);
+
+        if (step.type === "waitChoose") {
+          el.revealStatusText.textContent = `⚠️ ${step.name}の「${step.card}」は最小値！列を選択します`;
+          await waitInterruptible(1100);
+          break;
+        }
+
+        if (step.type === "place") {
+          el.revealStatusText.textContent = `➡️ ${step.name}の「${step.card}」→ ${step.rowIdx + 1}列目へ`;
+          renderBoardRows(step.rowsAfter, false, step.rowIdx, false, step.card);
+        } else {
+          const reason = step.type === "take6" ? "6枚目で引き取り！" : "最小カードで引き取り！";
+          el.revealStatusText.textContent = `💥 ${step.name}が${step.rowIdx + 1}列目を${reason} (+${step.penalty}失点)`;
+          renderBoardRows(step.rowsAfter, false, step.rowIdx, true, step.card);
+
+          // 自分が引き取った場合は派手な演出を発火
+          if (step.playerId === state.playerId && step.penalty > 0) {
+            triggerPenaltyEffect(step.penalty);
+          }
+        }
+
+        doneCards.add(step.card);
+        const delay = step.type === "place" ? 850 : 1450;
+        if (!(await waitInterruptible(delay))) break;
+      }
+
+      finishReplay(finalRoom, finalPlayers);
+    }
+
+    function finishReplay(finalRoom, finalPlayers) {
+      state.isReplaying = false;
+      state.skipReplayFlag = false;
+      el.revealTray.classList.add("hidden");
+      renderGame(finalRoom, finalPlayers);
+    }
+
+    function renderRevealCards(played, activeIdx, doneSet) {
+      el.revealCards.innerHTML = played.map((item, idx) => {
+        const cls = idx === activeIdx ? "active" : (doneSet.has(item.card) ? "done" : "");
+        return `
+          <div class="reveal-item ${cls}">
+            <div class="r-name">${escapeHtml(item.name)}</div>
+            ${renderCardHtml(item.card)}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function waitInterruptible(ms) {
+      return new Promise(resolve => {
+        const start = Date.now();
+        const timer = setInterval(() => {
+          if (state.skipReplayFlag) {
+            clearInterval(timer);
+            resolve(false);
+          } else if (Date.now() - start >= ms) {
+            clearInterval(timer);
+            resolve(true);
+          }
+        }, 50);
+      });
+    }
+
+    // ==========================================
+    // 通常描画
+    // ==========================================
     function renderGame(room, players) {
       const me = players.find(p => p.playerId === state.playerId);
 
-      // 自分の失点増加を検知して引き取り演出を発火
-      let scoreIncreased = false;
-      if (me) {
-        if (state.prevMyScore !== null && room.phase !== "WAITING" && me.score > state.prevMyScore) {
-          const diff = me.score - state.prevMyScore;
-          triggerPenaltyEffect(diff);
-          scoreIncreased = true;
-        }
-        state.prevMyScore = me.score;
-      }
-
-      // ラウンド表示
       el.roundText.textContent = room.round > 0 ? `Round ${room.round}` : "開始待ち";
-
-      // 順位ボタン表示制御
       const isEndPhase = room.phase === "ROUND_END" || room.phase === "GAME_END";
       el.openResultBtn.classList.toggle("hidden", !isEndPhase);
 
-      // フェーズバナー
-      el.phaseBanner.classList.remove("alert");
+      el.phaseBanner.className = "phase-bar";
       if (room.phase === "WAITING") {
         el.phaseBanner.textContent = `参加者募集中（現在 ${players.length} 人）`;
       } else if (room.phase === "SELECTING") {
@@ -1458,16 +1485,14 @@
         el.phaseBanner.textContent = `🎉 ゲーム終了！優勝：${sorted[0].name}（${sorted[0].score}失点）`;
       }
 
-      // プレイヤー一覧（2段チップ・フルネーム表示）
       el.playersGrid.innerHTML = players.map(p => {
         const isMe = p.playerId === state.playerId;
         const isChoosing = room.phase === "CHOOSE_ROW" && room.chooserId === p.playerId;
         const statusIcon = room.phase === "SELECTING"
           ? (p.hasSubmitted ? "✅" : "⏳")
           : (isChoosing ? "🎯" : "");
-        const bumpClass = (isMe && scoreIncreased) ? "score-bump" : "";
         return `
-          <div class="player-chip ${isMe ? "me" : ""} ${isChoosing ? "choosing" : ""} ${bumpClass}">
+          <div class="player-chip ${isMe ? "me" : ""} ${isChoosing ? "choosing" : ""}">
             <div class="p-row-top">
               <span class="p-name">${escapeHtml(p.name)}</span>
               <span class="p-status">${statusIcon}</span>
@@ -1480,7 +1505,6 @@
         `;
       }).join("");
 
-      // 待機パネル vs 場の4列
       if (room.phase === "WAITING") {
         el.waitingPanel.classList.remove("hidden");
         el.boardRows.classList.add("hidden");
@@ -1497,39 +1521,10 @@
         if (room.rows && room.rows.length === 4) {
           el.boardRows.classList.remove("hidden");
           const canChooseRow = room.phase === "CHOOSE_ROW" && room.chooserId === state.playerId;
-
-          el.boardRows.innerHTML = room.rows.map((row, idx) => {
-            const rowBulls = row.reduce((sum, c) => sum + getBullHeads(c), 0);
-            let slotsHtml = "";
-            for (let s = 0; s < 6; s++) {
-              if (s < row.length) {
-                slotsHtml += renderCardHtml(row[s]);
-              } else if (s === 5) {
-                slotsHtml += `<div class="slot-danger">6枚目<br>引取!</div>`;
-              } else {
-                slotsHtml += `<div class="slot-empty"></div>`;
-              }
-            }
-            return `
-              <div class="board-row ${canChooseRow ? "selectable" : ""}" data-row="${idx}">
-                <div class="row-badge">
-                  <div class="row-num">${idx + 1}列</div>
-                  <div class="row-bulls">${BULL_SVG}${rowBulls}</div>
-                </div>
-                ${slotsHtml}
-              </div>
-            `;
-          }).join("");
-
-          if (canChooseRow) {
-            el.boardRows.querySelectorAll(".board-row").forEach(rowEl => {
-              rowEl.addEventListener("click", () => handleChooseRow(Number(rowEl.dataset.row)));
-            });
-          }
+          renderBoardRows(room.rows, canChooseRow, -1, false, null);
         }
       }
 
-      // 手札ドック
       if (me && ["SELECTING", "CHOOSE_ROW"].includes(room.phase)) {
         el.handDock.classList.remove("hidden");
         const canSelect = room.phase === "SELECTING" && !me.hasSubmitted;
@@ -1539,18 +1534,53 @@
         el.handDock.classList.add("hidden");
       }
 
-      // ログティッカー & ログモーダル
       const logs = room.logs || [];
-      const latestLog = logs.length > 0 ? logs[logs.length - 1] : "ゲーム待機中";
-      el.logTickerText.textContent = latestLog;
+      el.logTickerText.textContent = logs.length > 0 ? logs[logs.length - 1] : "ゲーム待機中";
       el.logList.innerHTML = [...logs].reverse()
         .map(line => `<div class="log-line">${escapeHtml(line)}</div>`)
         .join("");
 
-      // ラウンド終了 / ゲーム終了時に自動で順位モーダルを開く
       if (isEndPhase && state.lastResultShownAt !== room.updatedAt) {
         state.lastResultShownAt = room.updatedAt;
         openResultModal(room, players, room.phase === "GAME_END");
+      }
+    }
+
+    function renderBoardRows(rows, canChooseRow, highlightRowIdx, isPenaltyRow, popCardNum) {
+      el.boardRows.innerHTML = rows.map((row, idx) => {
+        const rowBulls = row.reduce((sum, c) => sum + getBullHeads(c), 0);
+        let slotsHtml = "";
+        for (let s = 0; s < 6; s++) {
+          if (s < row.length) {
+            const isPop = popCardNum !== null && row[s] === popCardNum;
+            slotsHtml += renderCardHtml(row[s], isPop ? "card-pop" : "");
+          } else if (s === 5) {
+            slotsHtml += `<div class="slot-danger">6枚目<br>引取!</div>`;
+          } else {
+            slotsHtml += `<div class="slot-empty"></div>`;
+          }
+        }
+        const rowCls = [
+          "board-row",
+          canChooseRow ? "selectable" : "",
+          idx === highlightRowIdx ? (isPenaltyRow ? "row-penalty" : "row-highlight") : ""
+        ].join(" ");
+
+        return `
+          <div class="${rowCls}" data-row="${idx}">
+            <div class="row-badge">
+              <div class="row-num">${idx + 1}列</div>
+              <div class="row-bulls">${BULL_SVG}${rowBulls}</div>
+            </div>
+            ${slotsHtml}
+          </div>
+        `;
+      }).join("");
+
+      if (canChooseRow) {
+        el.boardRows.querySelectorAll(".board-row").forEach(rowEl => {
+          rowEl.addEventListener("click", () => handleChooseRow(Number(rowEl.dataset.row)));
+        });
       }
     }
 
@@ -1589,24 +1619,20 @@
       const iconsCount = Math.min(bulls, 5);
       let bullHtml = "";
       for (let i = 0; i < iconsCount; i++) bullHtml += BULL_SVG;
-      if (bulls > 5) bullHtml += `<span class="bull-count-text">+${bulls - 5}</span>`;
+      if (bulls > 5) bullHtml += `<span class="bull-plus">+${bulls - 5}</span>`;
 
       return `
         <div class="n-card bull-${bulls} ${extraClass}" data-card="${num}">
-          <span class="corner-tl">${num}</span>
-          <span class="center-num">${num}</span>
-          <div class="bull-strip">${bullHtml}</div>
-          <span class="corner-br">${num}</span>
+          <div class="card-top-band">${bullHtml}</div>
+          <div class="card-body">
+            <span class="center-num">${num}</span>
+          </div>
         </div>
       `;
     }
 
-    // ==========================================
-    // 引き取り演出 & リザルトモーダル
-    // ==========================================
     function triggerPenaltyEffect(points) {
       el.penaltyPtsText.textContent = `+${points} 失点`;
-
       el.penaltyFlash.classList.remove("active");
       el.penaltyOverlay.classList.remove("active");
       el.boardStage.classList.remove("board-shake");
@@ -1653,9 +1679,7 @@
       const medals = ["👑", "🥈", "🥉"];
       let currentRank = 1;
       el.rankList.innerHTML = sorted.map((p, idx) => {
-        if (idx > 0 && p.score > sorted[idx - 1].score) {
-          currentRank = idx + 1;
-        }
+        if (idx > 0 && p.score > sorted[idx - 1].score) currentRank = idx + 1;
         const isMe = p.playerId === state.playerId;
         const diff = p.score - minScore;
         const barPct = Math.max(8, Math.round((p.score / maxScore) * 100));
@@ -1698,9 +1722,6 @@
       }
     }
 
-    // ==========================================
-    // ユーティリティ
-    // ==========================================
     function getBullHeads(num) {
       if (num === 55) return 7;
       if (num % 11 === 0) return 5;
@@ -1726,9 +1747,7 @@
     }
 
     function clearRoomQuery() {
-      if (location.search) {
-        history.replaceState(null, "", location.pathname);
-      }
+      if (location.search) history.replaceState(null, "", location.pathname);
     }
 
     function setBusy(flag) {
