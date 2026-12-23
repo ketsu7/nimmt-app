@@ -74,19 +74,15 @@
       text-align: center;
       margin-bottom: 20px;
     }
-    .lobby-logo .badge-6 {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #f59e0b, #dc2626);
-      font-size: 1.6rem;
-      font-weight: 900;
-      color: #fff;
-      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.4);
-      margin-bottom: 8px;
+    .lobby-icon {
+      width: 76px;
+      height: 76px;
+      border-radius: 18px;
+      object-fit: cover;
+      border: 1.5px solid rgba(245, 197, 66, 0.55);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      margin-bottom: 10px;
+      display: inline-block;
     }
     .lobby-logo h1 {
       margin: 0;
@@ -98,6 +94,23 @@
       margin: 4px 0 0;
       font-size: 0.8rem;
       color: var(--text-muted);
+    }
+
+    .invite-banner {
+      background: rgba(245, 197, 66, 0.14);
+      border: 1px solid rgba(245, 197, 66, 0.45);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+      margin-bottom: 16px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #fde68a;
+    }
+    .invite-banner strong {
+      color: var(--gold);
+      letter-spacing: 0.12em;
+      font-size: 1rem;
     }
 
     .field-label {
@@ -153,6 +166,14 @@
       background: rgba(255, 255, 255, 0.1);
       color: #e2e8f0;
       border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .btn-link {
+      width: 100%;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 10px 0 0;
     }
 
     .divider {
@@ -362,7 +383,7 @@
       position: relative;
     }
 
-    /* 待機・終了パネル（ボード未表示時） */
+    /* 待機パネル */
     .waiting-panel {
       background: var(--panel-bg);
       border: 1px solid var(--panel-border);
@@ -928,21 +949,35 @@
   <div id="lobbyView">
     <div class="lobby-card">
       <div class="lobby-logo">
-        <div class="badge-6">6</div>
+        <img src="icon-192.png" alt="ニムト" class="lobby-icon" />
         <h1>ニムト</h1>
         <p>6 nimmt! — 同期マルチプレイ</p>
+      </div>
+
+      <!-- 招待リンク経由時のバナー -->
+      <div id="inviteBanner" class="invite-banner hidden">
+        部屋 <strong id="inviteRoomCodeText">----</strong> に招待されました
       </div>
 
       <label class="field-label" for="playerNameInput">プレイヤー名</label>
       <input type="text" id="playerNameInput" class="lobby-input" placeholder="例：たくみ" maxlength="12" />
 
-      <button class="btn btn-gold" id="createRoomBtn">新しい部屋を作る</button>
+      <!-- 招待リンク専用ボタン -->
+      <div id="inviteActions" class="hidden">
+        <button class="btn btn-gold" id="inviteJoinBtn">この部屋に参加する</button>
+        <button class="btn btn-link" id="cancelInviteBtn">別の部屋を作る・探す</button>
+      </div>
 
-      <div class="divider">または 部屋コードで参加</div>
+      <!-- 通常ロビー操作 -->
+      <div id="normalLobbyActions">
+        <button class="btn btn-gold" id="createRoomBtn">新しい部屋を作る</button>
 
-      <div class="join-row">
-        <input type="text" id="roomIdInput" class="lobby-input" placeholder="4桁コード" maxlength="6" />
-        <button class="btn btn-sky" id="joinRoomBtn" style="white-space:nowrap;">参加する</button>
+        <div class="divider">または 部屋コードで参加</div>
+
+        <div class="join-row">
+          <input type="text" id="roomIdInput" class="lobby-input" placeholder="4桁コード" maxlength="6" />
+          <button class="btn btn-sky" id="joinRoomBtn" style="white-space:nowrap;">参加する</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1046,6 +1081,7 @@
       playerId: getOrCreatePlayerId(),
       name: localStorage.getItem("nimmt_name") || "",
       roomId: localStorage.getItem("nimmt_roomId") || "",
+      inviteRoomId: "",
       lastUpdatedAt: 0,
       lastResultShownAt: 0,
       prevMyScore: null,
@@ -1058,6 +1094,12 @@
     const el = {
       lobbyView: document.getElementById("lobbyView"),
       gameView: document.getElementById("gameView"),
+      inviteBanner: document.getElementById("inviteBanner"),
+      inviteRoomCodeText: document.getElementById("inviteRoomCodeText"),
+      inviteActions: document.getElementById("inviteActions"),
+      inviteJoinBtn: document.getElementById("inviteJoinBtn"),
+      cancelInviteBtn: document.getElementById("cancelInviteBtn"),
+      normalLobbyActions: document.getElementById("normalLobbyActions"),
       playerNameInput: document.getElementById("playerNameInput"),
       roomIdInput: document.getElementById("roomIdInput"),
       createRoomBtn: document.getElementById("createRoomBtn"),
@@ -1094,19 +1136,11 @@
       toast: document.getElementById("toast")
     };
 
-    // 初期化（招待URLパラメータ対応）
-    el.playerNameInput.value = state.name;
-    const urlParams = new URLSearchParams(location.search);
-    const inviteRoom = urlParams.get("room");
-    if (inviteRoom) {
-      el.roomIdInput.value = inviteRoom.trim().toUpperCase();
-    } else if (state.roomId && state.name) {
-      enterGameView(state.roomId);
-    }
-
     // イベント登録
     el.createRoomBtn.addEventListener("click", handleCreateRoom);
-    el.joinRoomBtn.addEventListener("click", handleJoinRoom);
+    el.joinRoomBtn.addEventListener("click", () => handleJoinRoom());
+    el.inviteJoinBtn.addEventListener("click", () => handleJoinRoom(state.inviteRoomId));
+    el.cancelInviteBtn.addEventListener("click", exitInviteMode);
     el.leaveBtn.addEventListener("click", handleLeaveRoom);
     el.startGameBtn.addEventListener("click", handleStartGame);
     el.resultActionBtn.addEventListener("click", handleStartGame);
@@ -1128,6 +1162,45 @@
     el.resultModal.addEventListener("click", (e) => {
       if (e.target === el.resultModal) el.resultModal.classList.add("hidden");
     });
+
+    // ==========================================
+    // 初期化（招待リンクからの自動参加対応）
+    // ==========================================
+    (async function init() {
+      el.playerNameInput.value = state.name;
+      const urlParams = new URLSearchParams(location.search);
+      const inviteRoom = (urlParams.get("room") || "").trim().toUpperCase();
+
+      if (inviteRoom) {
+        enterInviteMode(inviteRoom);
+        // すでに名前が保存されていればそのまま自動参加
+        if (state.name) {
+          showToast(`部屋「${inviteRoom}」に参加しています...`);
+          await handleJoinRoom(inviteRoom);
+        } else {
+          el.playerNameInput.focus();
+        }
+      } else if (state.roomId && state.name) {
+        enterGameView(state.roomId);
+      }
+    })();
+
+    function enterInviteMode(roomId) {
+      state.inviteRoomId = roomId;
+      el.roomIdInput.value = roomId;
+      el.inviteRoomCodeText.textContent = roomId;
+      el.inviteBanner.classList.remove("hidden");
+      el.inviteActions.classList.remove("hidden");
+      el.normalLobbyActions.classList.add("hidden");
+    }
+
+    function exitInviteMode() {
+      state.inviteRoomId = "";
+      el.inviteBanner.classList.add("hidden");
+      el.inviteActions.classList.add("hidden");
+      el.normalLobbyActions.classList.remove("hidden");
+      clearRoomQuery();
+    }
 
     function copyInviteLink() {
       if (!state.roomId) return;
@@ -1171,16 +1244,16 @@
       }
     }
 
-    async function handleJoinRoom() {
+    async function handleJoinRoom(targetRoomId) {
       const name = el.playerNameInput.value.trim();
-      const roomId = el.roomIdInput.value.trim().toUpperCase();
+      const roomId = (targetRoomId || el.roomIdInput.value).trim().toUpperCase();
       if (!name) return showToast("名前を入力してください");
       if (!roomId) return showToast("部屋コードを入力してください");
       setBusy(true);
       try {
         const res = await callApi({ action: "joinRoom", roomId, playerId: state.playerId, name });
         saveProfile(name, res.data.roomId);
-        clearRoomQuery();
+        exitInviteMode();
         enterGameView(res.data.roomId);
       } catch (e) {
         showToast(e.message);
@@ -1625,6 +1698,7 @@
       state.isBusy = flag;
       el.createRoomBtn.disabled = flag;
       el.joinRoomBtn.disabled = flag;
+      el.inviteJoinBtn.disabled = flag;
       el.startGameBtn.disabled = flag;
       el.resultActionBtn.disabled = flag;
       if (flag) el.submitCardBtn.disabled = true;
