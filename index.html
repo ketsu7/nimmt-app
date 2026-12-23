@@ -1335,6 +1335,9 @@
           playerId: state.playerId
         });
 
+        // ★この1行を追加：通信中に別のリプレイが始まっていたら中断する
+        if (state.isReplaying) return;
+
         if (!forceRender && res.room.updatedAt === state.lastUpdatedAt) return;
         state.lastUpdatedAt = res.room.updatedAt;
         state.latestData = res;
