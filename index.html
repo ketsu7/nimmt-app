@@ -406,6 +406,12 @@
       border-radius: 12px;
       cursor: pointer;
     }
+    .cpu-controls {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      max-width: 260px;
+    }
 
     /* 場の4列（スクロールなし均等6スロット） */
     .board-rows {
@@ -960,7 +966,7 @@
       </div>
 
       <label class="field-label" for="playerNameInput">プレイヤー名</label>
-      <input type="text" id="playerNameInput" class="lobby-input" placeholder="例：たくみ" maxlength="12" />
+      <input type="text" id="playerNameInput" class="lobby-input" placeholder="名前を入力" maxlength="12" />
 
       <!-- 招待リンク専用ボタン -->
       <div id="inviteActions" class="hidden">
@@ -1011,6 +1017,10 @@
         <div style="font-size:0.85rem; color:#cbd5e1; font-weight:700;">部屋コード（タップで招待URLコピー）</div>
         <div id="waitingCodeBig" class="waiting-code-big">----</div>
         <div id="waitingHint" style="font-size:0.8rem; color:#94a3b8;">2人以上揃うと開始できます</div>
+        <div class="cpu-controls">
+          <button class="btn btn-ghost" id="addCpuBtn" style="flex:1; padding:9px 10px; font-size:0.82rem;">🤖 CPU追加</button>
+          <button class="btn btn-ghost" id="removeCpuBtn" style="padding:9px 12px; font-size:0.82rem;">－</button>
+        </div>
         <button class="btn btn-gold" id="startGameBtn" style="max-width:260px;">ゲーム開始</button>
       </div>
 
@@ -1114,6 +1124,8 @@
       waitingPanel: document.getElementById("waitingPanel"),
       waitingCodeBig: document.getElementById("waitingCodeBig"),
       waitingHint: document.getElementById("waitingHint"),
+      addCpuBtn: document.getElementById("addCpuBtn"),
+      removeCpuBtn: document.getElementById("removeCpuBtn"),
       startGameBtn: document.getElementById("startGameBtn"),
       boardRows: document.getElementById("boardRows"),
       handDock: document.getElementById("handDock"),
@@ -1142,6 +1154,8 @@
     el.inviteJoinBtn.addEventListener("click", () => handleJoinRoom(state.inviteRoomId));
     el.cancelInviteBtn.addEventListener("click", exitInviteMode);
     el.leaveBtn.addEventListener("click", handleLeaveRoom);
+    el.addCpuBtn.addEventListener("click", handleAddCpu);
+    el.removeCpuBtn.addEventListener("click", handleRemoveCpu);
     el.startGameBtn.addEventListener("click", handleStartGame);
     el.resultActionBtn.addEventListener("click", handleStartGame);
     el.submitCardBtn.addEventListener("click", handleSubmitCard);
@@ -1164,22 +1178,16 @@
     });
 
     // ==========================================
-    // 初期化（招待リンクからの自動参加対応）
+    // 初期化（招待リンク対応）
     // ==========================================
-    (async function init() {
+    (function init() {
       el.playerNameInput.value = state.name;
       const urlParams = new URLSearchParams(location.search);
       const inviteRoom = (urlParams.get("room") || "").trim().toUpperCase();
 
       if (inviteRoom) {
         enterInviteMode(inviteRoom);
-        // すでに名前が保存されていればそのまま自動参加
-        if (state.name) {
-          showToast(`部屋「${inviteRoom}」に参加しています...`);
-          await handleJoinRoom(inviteRoom);
-        } else {
-          el.playerNameInput.focus();
-        }
+        el.playerNameInput.focus();
       } else if (state.roomId && state.name) {
         enterGameView(state.roomId);
       }
@@ -1276,6 +1284,32 @@
       el.logModal.classList.add("hidden");
       el.gameView.classList.add("hidden");
       el.lobbyView.classList.remove("hidden");
+    }
+
+    async function handleAddCpu() {
+      setBusy(true);
+      try {
+        const res = await callApi({ action: "addCpu", roomId: state.roomId });
+        showToast(`${res.data.cpuName} を追加しました`);
+        await fetchState(true);
+      } catch (e) {
+        showToast(e.message);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function handleRemoveCpu() {
+      setBusy(true);
+      try {
+        const res = await callApi({ action: "removeCpu", roomId: state.roomId });
+        showToast(`${res.data.removed} を削除しました`);
+        await fetchState(true);
+      } catch (e) {
+        showToast(e.message);
+      } finally {
+        setBusy(false);
+      }
     }
 
     async function handleStartGame() {
@@ -1451,8 +1485,11 @@
         el.waitingPanel.classList.remove("hidden");
         el.boardRows.classList.add("hidden");
         el.waitingHint.textContent = players.length < 2
-          ? "あと1人以上参加すると開始できます"
+          ? "あと1人以上（またはCPU）追加すると開始できます"
           : `${players.length}人参加中！準備ができたら開始してください`;
+        const hasCpu = players.some(p => p.isCpu);
+        el.addCpuBtn.disabled = players.length >= 10 || state.isBusy;
+        el.removeCpuBtn.disabled = !hasCpu || state.isBusy;
         el.startGameBtn.textContent = players.length < 2 ? "2人以上で開始できます" : "ゲーム開始";
         el.startGameBtn.disabled = players.length < 2 || state.isBusy;
       } else {
@@ -1699,6 +1736,8 @@
       el.createRoomBtn.disabled = flag;
       el.joinRoomBtn.disabled = flag;
       el.inviteJoinBtn.disabled = flag;
+      el.addCpuBtn.disabled = flag;
+      el.removeCpuBtn.disabled = flag;
       el.startGameBtn.disabled = flag;
       el.resultActionBtn.disabled = flag;
       if (flag) el.submitCardBtn.disabled = true;
