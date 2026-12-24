@@ -250,6 +250,15 @@
       font-weight: 700;
       color: #e2e8f0;
     }
+    .rule-pill {
+      background: rgba(239, 68, 68, 0.22);
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      color: #fecaca;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
     .top-actions {
       display: flex;
       gap: 6px;
@@ -289,6 +298,55 @@
     @keyframes pulseAlert {
       0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
       50% { box-shadow: 0 0 16px 3px rgba(239, 68, 68, 0.7); }
+    }
+
+    /* =========================================
+       シンキングタイム10秒 カウントダウンバー
+    ========================================= */
+    .timer-wrap {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(245, 197, 66, 0.45);
+      border-radius: 10px;
+      padding: 5px 10px;
+    }
+    .timer-wrap.urgent {
+      border-color: #ef4444;
+      background: rgba(185, 28, 28, 0.38);
+      animation: urgentBlink 0.55s infinite;
+    }
+    @keyframes urgentBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.72; }
+    }
+    .timer-label {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: var(--gold);
+      min-width: 72px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-wrap.urgent .timer-label { color: #fecaca; }
+    .timer-track {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #fbbf24);
+      transition: width 0.1s linear;
+    }
+    .timer-wrap.urgent .timer-fill {
+      background: linear-gradient(90deg, #f97316, #ef4444);
     }
 
     /* プレイヤースコアバー */
@@ -446,12 +504,12 @@
       background: var(--panel-bg);
       border: 1px solid var(--panel-border);
       border-radius: 16px;
-      padding: 24px 18px;
+      padding: 20px 18px;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
     }
     .waiting-code-big {
       font-size: 2rem;
@@ -468,7 +526,43 @@
       display: flex;
       gap: 8px;
       width: 100%;
-      max-width: 260px;
+      max-width: 280px;
+    }
+
+    /* オプションルール切替ボタン */
+    .option-toggle-btn {
+      width: 100%;
+      max-width: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      color: #cbd5e1;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+    .option-toggle-btn.active {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: #f87171;
+      color: #fff;
+    }
+    .option-pill {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      background: rgba(255, 255, 255, 0.12);
+      color: #94a3b8;
+    }
+    .option-toggle-btn.active .option-pill {
+      background: #ef4444;
+      color: #fff;
     }
 
     /* 場の4列 */
@@ -633,7 +727,6 @@
       fill: var(--bull-color, currentColor);
     }
 
-    /* 5段階カラーテーマ（添付画像の配色を忠実再現） */
     .bull-1 {
       background: linear-gradient(160deg, #ffffff 0%, #eef2f6 100%);
       border-color: #cbd5e1;
@@ -964,6 +1057,7 @@
       <div class="top-left">
         <span class="room-pill" id="roomCodeBadge" title="タップで招待リンクをコピー">🔑 部屋: ----</span>
         <span class="round-pill" id="roundText">開始待ち</span>
+        <span class="rule-pill hidden" id="timerRuleBadge">⏱ 10秒</span>
       </div>
       <div class="top-actions">
         <button class="icon-btn hidden" id="openResultBtn">🏆 順位</button>
@@ -972,6 +1066,14 @@
     </div>
 
     <div id="phaseBanner" class="phase-bar">読み込み中...</div>
+
+    <!-- シンキングタイム10秒バー -->
+    <div id="timerWrap" class="timer-wrap hidden">
+      <span id="timerLabel" class="timer-label">⏱ 10.0秒</span>
+      <div class="timer-track">
+        <div id="timerFill" class="timer-fill"></div>
+      </div>
+    </div>
 
     <div id="playersGrid" class="players-bar"></div>
 
@@ -989,11 +1091,18 @@
         <div style="font-size:0.85rem; color:#cbd5e1; font-weight:700;">部屋コード（タップで招待URLコピー）</div>
         <div id="waitingCodeBig" class="waiting-code-big">----</div>
         <div id="waitingHint" style="font-size:0.8rem; color:#94a3b8;">2人以上揃うと開始できます</div>
+
+        <!-- オプションルール：10秒タイマー -->
+        <button type="button" id="toggleTimerOptionBtn" class="option-toggle-btn">
+          <span>⏱ シンキングタイム 10秒</span>
+          <span id="timerOptionPill" class="option-pill">OFF</span>
+        </button>
+
         <div class="cpu-controls">
           <button class="btn btn-ghost" id="addCpuBtn" style="flex:1; padding:9px 10px; font-size:0.82rem;">🤖 CPU追加</button>
           <button class="btn btn-ghost" id="removeCpuBtn" style="padding:9px 12px; font-size:0.82rem;">－</button>
         </div>
-        <button class="btn btn-gold" id="startGameBtn" style="max-width:260px;">ゲーム開始</button>
+        <button class="btn btn-gold" id="startGameBtn" style="max-width:280px;">ゲーム開始</button>
       </div>
 
       <div id="boardRows" class="board-rows hidden"></div>
@@ -1049,6 +1158,7 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyyrhEBu-Q209RTNH7aZirXIOgkl6Jf-sCOiNIC-anSSPdawAuAFQwlCsNBlbzZAt2Cjw/exec";
+    const THINKING_TIME_MS = 10000;
 
     const BULL_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.2c-.8 1.6-.6 3.5.5 4.9.4.5.7 1 .7 1.6v2.1c0 2.8 2.8 5.2 6.3 5.2s6.3-2.4 6.3-5.2v-2.1c0-.6.3-1.1.7-1.6 1.1-1.4 1.3-3.3.5-4.9-.3-.6-1.1-.6-1.4 0-.5 1-1.4 1.8-2.6 2.1-.9-.3-2.2-.5-3.5-.5s-2.6.2-3.5.5c-1.2-.3-2.1-1.1-2.6-2.1-.3-.6-1.1-.6-1.4 0zM9 12.2a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2zm6 0a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2zm-4.5 4.1h3c.4 0 .7.4.6.8-.3.9-1.1 1.4-2.1 1.4s-1.8-.5-2.1-1.4c-.1-.4.2-.8.6-.8z"/></svg>`;
 
@@ -1065,7 +1175,11 @@
       latestData: null,
       draftCard: null,
       pollTimer: null,
-      isBusy: false
+      isBusy: false,
+      // 10秒タイマー管理
+      thinkingInterval: null,
+      thinkingDeadline: 0,
+      thinkingKey: ""
     };
 
     const el = {
@@ -1083,9 +1197,13 @@
       joinRoomBtn: document.getElementById("joinRoomBtn"),
       roomCodeBadge: document.getElementById("roomCodeBadge"),
       roundText: document.getElementById("roundText"),
+      timerRuleBadge: document.getElementById("timerRuleBadge"),
       openResultBtn: document.getElementById("openResultBtn"),
       leaveBtn: document.getElementById("leaveBtn"),
       phaseBanner: document.getElementById("phaseBanner"),
+      timerWrap: document.getElementById("timerWrap"),
+      timerLabel: document.getElementById("timerLabel"),
+      timerFill: document.getElementById("timerFill"),
       playersGrid: document.getElementById("playersGrid"),
       revealTray: document.getElementById("revealTray"),
       revealStatusText: document.getElementById("revealStatusText"),
@@ -1095,6 +1213,8 @@
       waitingPanel: document.getElementById("waitingPanel"),
       waitingCodeBig: document.getElementById("waitingCodeBig"),
       waitingHint: document.getElementById("waitingHint"),
+      toggleTimerOptionBtn: document.getElementById("toggleTimerOptionBtn"),
+      timerOptionPill: document.getElementById("timerOptionPill"),
       addCpuBtn: document.getElementById("addCpuBtn"),
       removeCpuBtn: document.getElementById("removeCpuBtn"),
       startGameBtn: document.getElementById("startGameBtn"),
@@ -1127,11 +1247,12 @@
     el.inviteJoinBtn.addEventListener("click", () => handleJoinRoom(state.inviteRoomId));
     el.cancelInviteBtn.addEventListener("click", exitInviteMode);
     el.leaveBtn.addEventListener("click", handleLeaveRoom);
+    el.toggleTimerOptionBtn.addEventListener("click", handleToggleTimerOption);
     el.addCpuBtn.addEventListener("click", handleAddCpu);
     el.removeCpuBtn.addEventListener("click", handleRemoveCpu);
     el.startGameBtn.addEventListener("click", handleStartGame);
     el.resultActionBtn.addEventListener("click", handleStartGame);
-    el.submitCardBtn.addEventListener("click", handleSubmitCard);
+    el.submitCardBtn.addEventListener("click", () => handleSubmitCard(false));
     el.skipReplayBtn.addEventListener("click", () => { state.skipReplayFlag = true; });
 
     el.roomCodeBadge.addEventListener("click", copyInviteLink);
@@ -1232,6 +1353,7 @@
     function handleLeaveRoom() {
       if (!confirm("部屋から退室しますか？")) return;
       stopPolling();
+      stopThinkingTimer();
       state.roomId = "";
       state.lastUpdatedAt = 0;
       state.lastReplayId = 0;
@@ -1245,6 +1367,17 @@
       el.logModal.classList.add("hidden");
       el.gameView.classList.add("hidden");
       el.lobbyView.classList.remove("hidden");
+    }
+
+    async function handleToggleTimerOption() {
+      if (state.isBusy || !state.latestData) return;
+      const current = Boolean(state.latestData.room.options?.thinkingTimer);
+      setBusy(true);
+      try {
+        await callApi({ action: "setOptions", roomId: state.roomId, thinkingTimer: !current });
+        showToast(`⏱ 10秒ルールを ${!current ? "ON" : "OFF"} にしました`);
+        await fetchState(true);
+      } catch (e) { showToast(e.message); } finally { setBusy(false); }
     }
 
     async function handleAddCpu() {
@@ -1275,26 +1408,95 @@
       } catch (e) { showToast(e.message); } finally { setBusy(false); }
     }
 
-    async function handleSubmitCard() {
-      if (state.draftCard === null) return;
+    async function handleSubmitCard(isAuto, forcedCard) {
+      const card = isAuto ? forcedCard : state.draftCard;
+      if (card === null || card === undefined) return;
+      stopThinkingTimer();
       setBusy(true);
       try {
-        const card = state.draftCard;
         await callApi({ action: "submitCard", roomId: state.roomId, playerId: state.playerId, card });
-        showToast(`カード「${card}」を提出しました`);
+        showToast(isAuto ? `⏱ 時間切れ！ランダムで「${card}」を提出しました` : `カード「${card}」を提出しました`);
         state.draftCard = null;
         await fetchState(true);
       } catch (e) { showToast(e.message); } finally { setBusy(false); }
     }
 
-    async function handleChooseRow(rowIndex) {
+    async function handleChooseRow(rowIndex, isAuto = false) {
       if (state.isBusy || state.isReplaying) return;
-      if (!confirm(`${rowIndex + 1}列目を引き取りますか？`)) return;
+      if (!isAuto && !confirm(`${rowIndex + 1}列目を引き取りますか？`)) return;
+      stopThinkingTimer();
       setBusy(true);
       try {
         await callApi({ action: "chooseRow", roomId: state.roomId, playerId: state.playerId, rowIndex });
+        if (isAuto) showToast(`⏱ 時間切れ！ランダムで${rowIndex + 1}列目を引き取りました`);
         await fetchState(true);
       } catch (e) { showToast(e.message); } finally { setBusy(false); }
+    }
+
+    // ==========================================
+    // シンキングタイム 10秒タイマー制御
+    // ==========================================
+    function updateThinkingTimer(room, me) {
+      const timerEnabled = Boolean(room.options?.thinkingTimer);
+      if (!timerEnabled || state.isReplaying || !me) {
+        stopThinkingTimer();
+        return;
+      }
+
+      const needCard = room.phase === "SELECTING" && !me.hasSubmitted && me.hand && me.hand.length > 0;
+      const needRow = room.phase === "CHOOSE_ROW" && room.chooserId === state.playerId;
+
+      if (!needCard && !needRow) {
+        stopThinkingTimer();
+        return;
+      }
+
+      // 同じターン（または同じ列選択）ならタイマーをリセットせず継続
+      const key = needCard
+        ? `card_${room.round}_${me.hand.length}`
+        : `row_${room.round}_${room.updatedAt}`;
+
+      if (state.thinkingKey === key && state.thinkingInterval) return;
+
+      stopThinkingTimer();
+      state.thinkingKey = key;
+      state.thinkingDeadline = Date.now() + THINKING_TIME_MS;
+      el.timerWrap.classList.remove("hidden", "urgent");
+
+      const tick = () => {
+        const remain = Math.max(0, state.thinkingDeadline - Date.now());
+        const sec = (remain / 1000).toFixed(1);
+        const pct = (remain / THINKING_TIME_MS) * 100;
+
+        el.timerLabel.textContent = `⏱ ${sec}秒`;
+        el.timerFill.style.width = `${pct}%`;
+        el.timerWrap.classList.toggle("urgent", remain <= 3000);
+
+        if (remain <= 0) {
+          stopThinkingTimer();
+          if (state.isBusy || state.isReplaying) return;
+          if (needCard) {
+            const randCard = me.hand[Math.floor(Math.random() * me.hand.length)];
+            handleSubmitCard(true, randCard);
+          } else if (needRow) {
+            const randRow = Math.floor(Math.random() * 4);
+            handleChooseRow(randRow, true);
+          }
+        }
+      };
+
+      tick();
+      state.thinkingInterval = setInterval(tick, 100);
+    }
+
+    function stopThinkingTimer() {
+      if (state.thinkingInterval) {
+        clearInterval(state.thinkingInterval);
+        state.thinkingInterval = null;
+      }
+      state.thinkingKey = "";
+      el.timerWrap.classList.add("hidden");
+      el.timerWrap.classList.remove("urgent");
     }
 
     // ==========================================
@@ -1306,6 +1508,7 @@
       state.lastReplayId = 0;
       state.lastResultShownAt = 0;
       state.isReplaying = false;
+      stopThinkingTimer();
       el.lobbyView.classList.add("hidden");
       el.gameView.classList.remove("hidden");
       el.roomCodeBadge.textContent = `🔑 部屋: ${roomId}`;
@@ -1335,7 +1538,7 @@
           playerId: state.playerId
         });
 
-        // ★この1行を追加：通信中に別のリプレイが始まっていたら中断する
+        // 通信中に別のリプレイが始まっていたら中断（リザルト被り防止）
         if (state.isReplaying) return;
 
         if (!forceRender && res.room.updatedAt === state.lastUpdatedAt) return;
@@ -1354,13 +1557,12 @@
       }
     }
 
-    /**
-     * ゆっくり＆分かりやすい「全員オープン → 予告 → 配置/引き取り」2段階リプレイ
-     */
     async function playTurnReplay(replay, finalRoom, finalPlayers) {
       state.isReplaying = true;
       state.skipReplayFlag = false;
+      stopThinkingTimer();
 
+      el.resultModal.classList.add("hidden");
       el.handDock.classList.add("hidden");
       el.waitingPanel.classList.add("hidden");
       el.boardRows.classList.remove("hidden");
@@ -1372,7 +1574,6 @@
       let currentRows = replay.initialRows;
       renderBoardRows(currentRows, false, -1, false, null);
 
-      // 1. 全員の提出カードをじっくり見せる（2.2秒）
       renderRevealCards(replay.played, -1, new Set());
       el.revealStatusText.textContent = "🃏 全員のカードが出揃いました！";
 
@@ -1383,13 +1584,11 @@
 
       const doneCards = new Set();
 
-      // 2. 1枚ずつ「予告 → 配置」の2段階でゆっくり再生
       for (let i = 0; i < replay.steps.length; i++) {
         if (state.skipReplayFlag) break;
         const step = replay.steps[i];
         const playedIdx = replay.played.findIndex(p => p.card === step.card);
 
-        // 対象カードをトレイ上でハイライト
         renderRevealCards(replay.played, playedIdx, doneCards);
 
         if (step.type === "waitChoose") {
@@ -1398,7 +1597,6 @@
           break;
         }
 
-        // ステップA：予告（どの列に入るか先に光らせる）
         const isPenalty = step.type !== "place";
         el.revealStatusText.textContent = isPenalty
           ? `⚠️ ${step.name}の「${step.card}」→ ${step.rowIdx + 1}列目を引き取り！`
@@ -1407,7 +1605,6 @@
 
         if (!(await waitInterruptible(850))) break;
 
-        // ステップB：配置＆効果発火
         currentRows = step.rowsAfter;
         if (!isPenalty) {
           el.revealStatusText.textContent = `➡️ ${step.name}が「${step.card}」を${step.rowIdx + 1}列目に配置`;
@@ -1422,7 +1619,6 @@
           doneCards.add(step.card);
           renderRevealCards(replay.played, playedIdx, doneCards);
 
-          // 自分・他人問わず分かりやすく引き取りテロップを表示
           if (step.penalty > 0) {
             const isMe = step.playerId === state.playerId;
             triggerPenaltyEffect(step.penalty, isMe, step.name);
@@ -1431,7 +1627,6 @@
         }
       }
 
-      // 最後の余韻
       if (!state.skipReplayFlag) {
         await waitInterruptible(700);
       }
@@ -1478,8 +1673,11 @@
     // ==========================================
     function renderGame(room, players) {
       const me = players.find(p => p.playerId === state.playerId);
+      const timerOn = Boolean(room.options?.thinkingTimer);
 
       el.roundText.textContent = room.round > 0 ? `Round ${room.round}` : "開始待ち";
+      el.timerRuleBadge.classList.toggle("hidden", !timerOn);
+
       const isEndPhase = room.phase === "ROUND_END" || room.phase === "GAME_END";
       el.openResultBtn.classList.toggle("hidden", !isEndPhase);
 
@@ -1531,6 +1729,11 @@
         el.waitingHint.textContent = players.length < 2
           ? "あと1人以上（またはCPU）追加すると開始できます"
           : `${players.length}人参加中！準備ができたら開始してください`;
+
+        el.toggleTimerOptionBtn.classList.toggle("active", timerOn);
+        el.timerOptionPill.textContent = timerOn ? "ON" : "OFF";
+        el.toggleTimerOptionBtn.disabled = state.isBusy;
+
         const hasCpu = players.some(p => p.isCpu);
         el.addCpuBtn.disabled = players.length >= 10 || state.isBusy;
         el.removeCpuBtn.disabled = !hasCpu || state.isBusy;
@@ -1559,6 +1762,9 @@
       el.logList.innerHTML = [...logs].reverse()
         .map(line => `<div class="log-line">${escapeHtml(line)}</div>`)
         .join("");
+
+      // 10秒タイマーの開始・停止を更新
+      updateThinkingTimer(room, me);
 
       if (isEndPhase && state.lastResultShownAt !== room.updatedAt) {
         state.lastResultShownAt = room.updatedAt;
@@ -1599,7 +1805,7 @@
 
       if (canChooseRow) {
         el.boardRows.querySelectorAll(".board-row").forEach(rowEl => {
-          rowEl.addEventListener("click", () => handleChooseRow(Number(rowEl.dataset.row)));
+          rowEl.addEventListener("click", () => handleChooseRow(Number(rowEl.dataset.row), false));
         });
       }
     }
@@ -1778,6 +1984,7 @@
       el.createRoomBtn.disabled = flag;
       el.joinRoomBtn.disabled = flag;
       el.inviteJoinBtn.disabled = flag;
+      el.toggleTimerOptionBtn.disabled = flag;
       el.addCpuBtn.disabled = flag;
       el.removeCpuBtn.disabled = flag;
       el.startGameBtn.disabled = flag;
