@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>ニムト</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
@@ -145,7 +145,7 @@
       padding: 12px 16px;
       font-size: 0.95rem;
       font-weight: 800;
-      transition: transform 0.1s, opacity 0.15s, box-shadow 0.15s;
+      transition: transform 0.1s, opacity 0.15s, box-shadow 0.15s, background 0.15s;
     }
     .btn:active:not(:disabled) { transform: scale(0.97); }
     .btn:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -211,7 +211,7 @@
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      padding: 8px 10px;
+      padding: calc(8px + env(safe-area-inset-top, 0px)) 10px calc(8px + env(safe-area-inset-bottom, 0px));
       gap: 6px;
       position: relative;
     }
@@ -759,18 +759,43 @@
       box-shadow: 0 0 12px rgba(192, 132, 252, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.45);
     }
 
-    /* 手札ドック */
+    /* 手札ドック（提出ボタンを上部に配置） */
     .hand-dock {
       flex-shrink: 0;
       background: var(--panel-bg);
       border: 1px solid var(--panel-border);
       border-radius: 14px;
-      padding: 8px 10px;
+      padding: 8px 10px 10px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 9px;
       backdrop-filter: blur(8px);
     }
+    .hand-action-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .submit-btn-top {
+      flex: 1;
+      padding: 12px 14px;
+      font-size: 0.96rem;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #94a3b8;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: none;
+    }
+    .submit-btn-top.ready {
+      background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+      color: #fff;
+      border-color: #7dd3fc;
+      box-shadow: 0 4px 18px rgba(56, 189, 248, 0.5);
+    }
+    .submit-btn-top:disabled {
+      opacity: 0.55;
+    }
+
     .hand-grid {
       display: grid;
       grid-template-columns: repeat(10, minmax(0, 1fr));
@@ -796,16 +821,6 @@
     .hand-grid .n-card.disabled {
       opacity: 0.45;
       pointer-events: none;
-    }
-    .hand-footer {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .hand-footer .btn {
-      flex: 1;
-      padding: 9px 12px;
-      font-size: 0.88rem;
     }
 
     /* 1行ログティッカー */
@@ -998,7 +1013,7 @@
 
     .toast {
       position: fixed;
-      bottom: 22px;
+      bottom: calc(22px + env(safe-area-inset-bottom, 0px));
       left: 50%;
       transform: translateX(-50%);
       background: rgba(15, 23, 42, 0.94);
@@ -1108,11 +1123,12 @@
       <div id="boardRows" class="board-rows hidden"></div>
     </div>
 
+    <!-- 手札ドック（提出ボタンを手札の上部に配置） -->
     <div id="handDock" class="hand-dock hidden">
-      <div id="handGrid" class="hand-grid"></div>
-      <div class="hand-footer">
-        <button class="btn btn-sky" id="submitCardBtn" disabled>手札から1枚選んでください</button>
+      <div class="hand-action-bar">
+        <button class="btn submit-btn-top" id="submitCardBtn" disabled>手札から1枚選んでください</button>
       </div>
+      <div id="handGrid" class="hand-grid"></div>
     </div>
 
     <div id="logTicker" class="log-ticker">
@@ -1176,7 +1192,6 @@
       draftCard: null,
       pollTimer: null,
       isBusy: false,
-      // 10秒タイマー管理
       thinkingInterval: null,
       thinkingDeadline: 0,
       thinkingKey: ""
@@ -1451,7 +1466,6 @@
         return;
       }
 
-      // 同じターン（または同じ列選択）ならタイマーをリセットせず継続
       const key = needCard
         ? `card_${room.round}_${me.hand.length}`
         : `row_${room.round}_${room.updatedAt}`;
@@ -1538,7 +1552,6 @@
           playerId: state.playerId
         });
 
-        // 通信中に別のリプレイが始まっていたら中断（リザルト被り防止）
         if (state.isReplaying) return;
 
         if (!forceRender && res.room.updatedAt === state.lastUpdatedAt) return;
@@ -1763,7 +1776,6 @@
         .map(line => `<div class="log-line">${escapeHtml(line)}</div>`)
         .join("");
 
-      // 10秒タイマーの開始・停止を更新
       updateThinkingTimer(room, me);
 
       if (isEndPhase && state.lastResultShownAt !== room.updatedAt) {
@@ -1825,6 +1837,7 @@
         });
       }
 
+      el.submitCardBtn.classList.remove("ready");
       if (submittedCard !== null) {
         el.submitCardBtn.disabled = true;
         el.submitCardBtn.textContent = `提出済み（${submittedCard}）— 待機中...`;
@@ -1833,7 +1846,8 @@
         el.submitCardBtn.textContent = "進行中...";
       } else if (state.draftCard !== null) {
         el.submitCardBtn.disabled = state.isBusy;
-        el.submitCardBtn.textContent = `「${state.draftCard}」を出す`;
+        el.submitCardBtn.classList.add("ready");
+        el.submitCardBtn.textContent = `「${state.draftCard}」を出す ➔`;
       } else {
         el.submitCardBtn.disabled = true;
         el.submitCardBtn.textContent = "手札から1枚選んでください";
