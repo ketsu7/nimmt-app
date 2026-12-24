@@ -16,7 +16,7 @@
       --felt-top: #0f3a2e;
       --felt-mid: #0a2920;
       --felt-bot: #071b16;
-      --panel-bg: rgba(10, 22, 19, 0.82);
+      --panel-bg: rgba(9, 22, 18, 0.92);
       --panel-border: rgba(255, 255, 255, 0.12);
       --gold: #f5c542;
       --accent: #38bdf8;
@@ -61,12 +61,11 @@
     .lobby-card {
       width: 100%;
       max-width: 420px;
-      background: rgba(9, 24, 20, 0.88);
+      background: rgba(9, 24, 20, 0.94);
       border: 1px solid rgba(245, 197, 66, 0.3);
       border-radius: 20px;
       padding: 26px 22px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(12px);
     }
 
     .lobby-logo {
@@ -279,7 +278,7 @@
       text-align: center;
       padding: 6px 12px;
       border-radius: 10px;
-      background: rgba(0, 0, 0, 0.35);
+      background: rgba(0, 0, 0, 0.38);
       border: 1px solid rgba(255, 255, 255, 0.1);
       font-size: 0.84rem;
       font-weight: 800;
@@ -301,7 +300,7 @@
     }
 
     /* =========================================
-       シンキングタイム10秒 カウントダウンバー
+       シンキングタイム10秒 カウントダウンバー（GPU最適化）
     ========================================= */
     .timer-wrap {
       flex-shrink: 0;
@@ -343,7 +342,8 @@
       width: 100%;
       border-radius: 999px;
       background: linear-gradient(90deg, #38bdf8, #fbbf24);
-      transition: width 0.1s linear;
+      transform-origin: left center;
+      will-change: transform;
     }
     .timer-wrap.urgent .timer-fill {
       background: linear-gradient(90deg, #f97316, #ef4444);
@@ -359,7 +359,7 @@
     .player-chip {
       flex: 1 1 calc(25% - 6px);
       min-width: 92px;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.58);
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 10px;
       padding: 5px 8px;
@@ -369,11 +369,11 @@
     }
     .player-chip.me {
       border-color: rgba(56, 189, 248, 0.7);
-      background: rgba(14, 116, 144, 0.28);
+      background: rgba(14, 116, 144, 0.3);
     }
     .player-chip.choosing {
       border-color: #f87171;
-      background: rgba(185, 28, 28, 0.35);
+      background: rgba(185, 28, 28, 0.38);
     }
     .p-row-top {
       display: flex;
@@ -422,7 +422,7 @@
     ========================================= */
     .reveal-tray {
       flex-shrink: 0;
-      background: rgba(9, 24, 20, 0.94);
+      background: rgba(9, 24, 20, 0.96);
       border: 1.5px solid rgba(245, 197, 66, 0.6);
       border-radius: 12px;
       padding: 7px 9px;
@@ -464,6 +464,7 @@
       gap: 3px;
       width: 58px;
       transition: transform 0.28s ease, opacity 0.28s ease;
+      will-change: transform, opacity;
     }
     .reveal-item .r-name {
       font-size: 0.65rem;
@@ -529,7 +530,6 @@
       max-width: 280px;
     }
 
-    /* オプションルール切替ボタン */
     .option-toggle-btn {
       width: 100%;
       max-width: 280px;
@@ -769,7 +769,6 @@
       display: flex;
       flex-direction: column;
       gap: 9px;
-      backdrop-filter: blur(8px);
     }
     .hand-action-bar {
       display: flex;
@@ -810,7 +809,8 @@
     .hand-grid .n-card {
       max-height: 70px;
       cursor: pointer;
-      transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.15s;
+      transition: transform 0.16s cubic-bezier(.2,1.2,.4,1), box-shadow 0.16s ease, opacity 0.15s;
+      will-change: transform;
     }
     .hand-grid .n-card.selected {
       transform: translateY(-7px) scale(1.06);
@@ -830,7 +830,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: rgba(0, 0, 0, 0.42);
+      background: rgba(0, 0, 0, 0.45);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 8px;
       padding: 5px 10px;
@@ -915,6 +915,7 @@
       z-index: 840;
       fill: #fca5a5;
       animation: flyBull 1.2s cubic-bezier(.15,.85,.35,1) forwards;
+      will-change: transform, opacity;
     }
     @keyframes flyBull {
       0% { opacity: 1; transform: translate(-50%, -50%) scale(0.5) rotate(0deg); }
@@ -925,8 +926,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(5px);
+      background: rgba(0, 0, 0, 0.8);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1005,6 +1005,7 @@
       z-index: 950;
       pointer-events: none;
       animation: confettiFall 2.4s linear forwards;
+      will-change: transform, opacity;
     }
     @keyframes confettiFall {
       0% { transform: translateY(0) rotate(0deg); opacity: 1; }
@@ -1016,7 +1017,7 @@
       bottom: calc(22px + env(safe-area-inset-bottom, 0px));
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.94);
+      background: rgba(15, 23, 42, 0.96);
       border: 1px solid rgba(255, 255, 255, 0.18);
       color: #fff;
       padding: 9px 18px;
@@ -1107,7 +1108,6 @@
         <div id="waitingCodeBig" class="waiting-code-big">----</div>
         <div id="waitingHint" style="font-size:0.8rem; color:#94a3b8;">2人以上揃うと開始できます</div>
 
-        <!-- オプションルール：10秒タイマー -->
         <button type="button" id="toggleTimerOptionBtn" class="option-toggle-btn">
           <span>⏱ シンキングタイム 10秒</span>
           <span id="timerOptionPill" class="option-pill">OFF</span>
@@ -1123,7 +1123,7 @@
       <div id="boardRows" class="board-rows hidden"></div>
     </div>
 
-    <!-- 手札ドック（提出ボタンを手札の上部に配置） -->
+    <!-- 手札ドック（提出ボタンを上部に配置） -->
     <div id="handDock" class="hand-dock hidden">
       <div class="hand-action-bar">
         <button class="btn submit-btn-top" id="submitCardBtn" disabled>手札から1枚選んでください</button>
@@ -1190,11 +1190,16 @@
       skipReplayFlag: false,
       latestData: null,
       draftCard: null,
+      renderedHandKey: "",
+      handCanSelect: false,
+      handSubmittedCard: null,
       pollTimer: null,
       isBusy: false,
-      thinkingInterval: null,
+      // 60fpsタイマー管理
+      thinkingRafId: null,
       thinkingDeadline: 0,
-      thinkingKey: ""
+      thinkingKey: "",
+      lastTimerSecText: ""
     };
 
     const el = {
@@ -1287,6 +1292,20 @@
       if (e.target === el.resultModal) el.resultModal.classList.add("hidden");
     });
 
+    // 手札のイベント委譲（DOM再生成なしで滑らかに選択切替）
+    el.handGrid.addEventListener("click", (e) => {
+      if (!state.handCanSelect || state.isBusy) return;
+      const cardEl = e.target.closest(".n-card");
+      if (!cardEl || cardEl.classList.contains("disabled")) return;
+
+      const num = Number(cardEl.dataset.card);
+      state.draftCard = num;
+
+      el.handGrid.querySelectorAll(".n-card.selected").forEach(c => c.classList.remove("selected"));
+      cardEl.classList.add("selected");
+      updateSubmitButton();
+    });
+
     // 初期化
     (function init() {
       el.playerNameInput.value = state.name;
@@ -1338,7 +1357,7 @@
       return json;
     }
 
-    // ユーザー操作
+    // ユーザー操作（1往復で最新状態を即反映）
     async function handleCreateRoom() {
       const name = el.playerNameInput.value.trim();
       if (!name) return showToast("名前を入力してください");
@@ -1347,7 +1366,7 @@
         const res = await callApi({ action: "createRoom", playerId: state.playerId, name });
         saveProfile(name, res.data.roomId);
         clearRoomQuery();
-        enterGameView(res.data.roomId);
+        enterGameView(res.data.roomId, res.state);
       } catch (e) { showToast(e.message); } finally { setBusy(false); }
     }
 
@@ -1361,7 +1380,7 @@
         const res = await callApi({ action: "joinRoom", roomId, playerId: state.playerId, name });
         saveProfile(name, res.data.roomId);
         exitInviteMode();
-        enterGameView(res.data.roomId);
+        enterGameView(res.data.roomId, res.state);
       } catch (e) { showToast(e.message); } finally { setBusy(false); }
     }
 
@@ -1376,6 +1395,7 @@
       state.isReplaying = false;
       state.latestData = null;
       state.draftCard = null;
+      state.renderedHandKey = "";
       localStorage.removeItem("nimmt_roomId");
       el.revealTray.classList.add("hidden");
       el.resultModal.classList.add("hidden");
@@ -1389,37 +1409,47 @@
       const current = Boolean(state.latestData.room.options?.thinkingTimer);
       setBusy(true);
       try {
-        await callApi({ action: "setOptions", roomId: state.roomId, thinkingTimer: !current });
+        const res = await callApi({
+          action: "setOptions",
+          roomId: state.roomId,
+          playerId: state.playerId,
+          thinkingTimer: !current
+        });
         showToast(`⏱ 10秒ルールを ${!current ? "ON" : "OFF"} にしました`);
-        await fetchState(true);
+        if (res.state) await applyStateResponse(res.state, true);
+        else await fetchState(true);
       } catch (e) { showToast(e.message); } finally { setBusy(false); }
     }
 
     async function handleAddCpu() {
       setBusy(true);
       try {
-        const res = await callApi({ action: "addCpu", roomId: state.roomId });
+        const res = await callApi({ action: "addCpu", roomId: state.roomId, playerId: state.playerId });
         showToast(`${res.data.cpuName} を追加しました`);
-        await fetchState(true);
+        if (res.state) await applyStateResponse(res.state, true);
+        else await fetchState(true);
       } catch (e) { showToast(e.message); } finally { setBusy(false); }
     }
 
     async function handleRemoveCpu() {
       setBusy(true);
       try {
-        const res = await callApi({ action: "removeCpu", roomId: state.roomId });
+        const res = await callApi({ action: "removeCpu", roomId: state.roomId, playerId: state.playerId });
         showToast(`${res.data.removed} を削除しました`);
-        await fetchState(true);
+        if (res.state) await applyStateResponse(res.state, true);
+        else await fetchState(true);
       } catch (e) { showToast(e.message); } finally { setBusy(false); }
     }
 
     async function handleStartGame() {
       setBusy(true);
       try {
-        await callApi({ action: "startGame", roomId: state.roomId });
+        const res = await callApi({ action: "startGame", roomId: state.roomId, playerId: state.playerId });
         state.draftCard = null;
+        state.renderedHandKey = "";
         el.resultModal.classList.add("hidden");
-        await fetchState(true);
+        if (res.state) await applyStateResponse(res.state, true);
+        else await fetchState(true);
       } catch (e) { showToast(e.message); } finally { setBusy(false); }
     }
 
@@ -1428,12 +1458,20 @@
       if (card === null || card === undefined) return;
       stopThinkingTimer();
       setBusy(true);
+      el.submitCardBtn.classList.remove("ready");
+      el.submitCardBtn.textContent = `「${card}」を送信中...`;
       try {
-        await callApi({ action: "submitCard", roomId: state.roomId, playerId: state.playerId, card });
+        const res = await callApi({ action: "submitCard", roomId: state.roomId, playerId: state.playerId, card });
         showToast(isAuto ? `⏱ 時間切れ！ランダムで「${card}」を提出しました` : `カード「${card}」を提出しました`);
         state.draftCard = null;
-        await fetchState(true);
-      } catch (e) { showToast(e.message); } finally { setBusy(false); }
+        if (res.state) await applyStateResponse(res.state, true);
+        else await fetchState(true);
+      } catch (e) {
+        showToast(e.message);
+        updateSubmitButton();
+      } finally {
+        setBusy(false);
+      }
     }
 
     async function handleChooseRow(rowIndex, isAuto = false) {
@@ -1442,14 +1480,15 @@
       stopThinkingTimer();
       setBusy(true);
       try {
-        await callApi({ action: "chooseRow", roomId: state.roomId, playerId: state.playerId, rowIndex });
+        const res = await callApi({ action: "chooseRow", roomId: state.roomId, playerId: state.playerId, rowIndex });
         if (isAuto) showToast(`⏱ 時間切れ！ランダムで${rowIndex + 1}列目を引き取りました`);
-        await fetchState(true);
+        if (res.state) await applyStateResponse(res.state, true);
+        else await fetchState(true);
       } catch (e) { showToast(e.message); } finally { setBusy(false); }
     }
 
     // ==========================================
-    // シンキングタイム 10秒タイマー制御
+    // シンキングタイム 10秒タイマー（60fps GPU最適化）
     // ==========================================
     function updateThinkingTimer(room, me) {
       const timerEnabled = Boolean(room.options?.thinkingTimer);
@@ -1470,20 +1509,26 @@
         ? `card_${room.round}_${me.hand.length}`
         : `row_${room.round}_${room.updatedAt}`;
 
-      if (state.thinkingKey === key && state.thinkingInterval) return;
+      if (state.thinkingKey === key && state.thinkingRafId) return;
 
       stopThinkingTimer();
       state.thinkingKey = key;
       state.thinkingDeadline = Date.now() + THINKING_TIME_MS;
+      state.lastTimerSecText = "";
       el.timerWrap.classList.remove("hidden", "urgent");
 
       const tick = () => {
         const remain = Math.max(0, state.thinkingDeadline - Date.now());
-        const sec = (remain / 1000).toFixed(1);
-        const pct = (remain / THINKING_TIME_MS) * 100;
+        const ratio = remain / THINKING_TIME_MS;
 
-        el.timerLabel.textContent = `⏱ ${sec}秒`;
-        el.timerFill.style.width = `${pct}%`;
+        // GPU合成のみでバーを滑らかに縮小
+        el.timerFill.style.transform = `scaleX(${ratio})`;
+
+        const secText = `⏱ ${(remain / 1000).toFixed(1)}秒`;
+        if (secText !== state.lastTimerSecText) {
+          state.lastTimerSecText = secText;
+          el.timerLabel.textContent = secText;
+        }
         el.timerWrap.classList.toggle("urgent", remain <= 3000);
 
         if (remain <= 0) {
@@ -1496,38 +1541,47 @@
             const randRow = Math.floor(Math.random() * 4);
             handleChooseRow(randRow, true);
           }
+          return;
         }
+
+        state.thinkingRafId = requestAnimationFrame(tick);
       };
 
-      tick();
-      state.thinkingInterval = setInterval(tick, 100);
+      state.thinkingRafId = requestAnimationFrame(tick);
     }
 
     function stopThinkingTimer() {
-      if (state.thinkingInterval) {
-        clearInterval(state.thinkingInterval);
-        state.thinkingInterval = null;
+      if (state.thinkingRafId) {
+        cancelAnimationFrame(state.thinkingRafId);
+        state.thinkingRafId = null;
       }
       state.thinkingKey = "";
+      state.lastTimerSecText = "";
       el.timerWrap.classList.add("hidden");
       el.timerWrap.classList.remove("urgent");
     }
 
     // ==========================================
-    // ポーリング & ゆったりリプレイ再生
+    // ポーリング & 状態反映共通処理
     // ==========================================
-    function enterGameView(roomId) {
+    function enterGameView(roomId, initialState = null) {
       state.roomId = roomId;
       state.lastUpdatedAt = 0;
       state.lastReplayId = 0;
       state.lastResultShownAt = 0;
       state.isReplaying = false;
+      state.renderedHandKey = "";
       stopThinkingTimer();
       el.lobbyView.classList.add("hidden");
       el.gameView.classList.remove("hidden");
       el.roomCodeBadge.textContent = `🔑 部屋: ${roomId}`;
       el.waitingCodeBig.textContent = roomId;
-      fetchState(true);
+
+      if (initialState) {
+        applyStateResponse(initialState, true);
+      } else {
+        fetchState(true);
+      }
       startPolling();
     }
 
@@ -1551,22 +1605,25 @@
           roomId: state.roomId,
           playerId: state.playerId
         });
-
-        if (state.isReplaying) return;
-
-        if (!forceRender && res.room.updatedAt === state.lastUpdatedAt) return;
-        state.lastUpdatedAt = res.room.updatedAt;
-        state.latestData = res;
-
-        const replay = res.room.replay;
-        if (replay && replay.id && replay.id !== state.lastReplayId && replay.steps && replay.steps.length > 0) {
-          state.lastReplayId = replay.id;
-          await playTurnReplay(replay, res.room, res.players);
-        } else {
-          renderGame(res.room, res.players);
-        }
+        await applyStateResponse(res, forceRender);
       } catch (e) {
         console.warn("Polling error:", e.message);
+      }
+    }
+
+    async function applyStateResponse(res, forceRender) {
+      if (!res || !res.room || state.isReplaying) return;
+      if (!forceRender && res.room.updatedAt === state.lastUpdatedAt) return;
+
+      state.lastUpdatedAt = res.room.updatedAt;
+      state.latestData = res;
+
+      const replay = res.room.replay;
+      if (replay && replay.id && replay.id !== state.lastReplayId && replay.steps && replay.steps.length > 0) {
+        state.lastReplayId = replay.id;
+        await playTurnReplay(replay, res.room, res.players);
+      } else {
+        renderGame(res.room, res.players);
       }
     }
 
@@ -1768,6 +1825,7 @@
         renderHand(me.hand || [], canSelect, me.selectedCard);
       } else {
         el.handDock.classList.add("hidden");
+        state.renderedHandKey = "";
       }
 
       const logs = room.logs || [];
@@ -1822,26 +1880,35 @@
       }
     }
 
+    // 手札の中身が変わったときだけDOMを再生成し、タップ時はクラス切替のみにする
     function renderHand(hand, canSelect, submittedCard) {
-      el.handGrid.innerHTML = hand.map(card => {
-        const isSelected = state.draftCard === card;
-        return renderCardHtml(card, `${isSelected ? "selected" : ""} ${!canSelect ? "disabled" : ""}`);
-      }).join("");
+      state.handCanSelect = canSelect;
+      state.handSubmittedCard = submittedCard;
 
-      if (canSelect) {
+      const handKey = `${hand.join(",")}|${canSelect ? 1 : 0}`;
+      if (state.renderedHandKey !== handKey) {
+        state.renderedHandKey = handKey;
+        el.handGrid.innerHTML = hand.map(card => {
+          const isSelected = state.draftCard === card;
+          return renderCardHtml(card, `${isSelected ? "selected" : ""} ${!canSelect ? "disabled" : ""}`);
+        }).join("");
+      } else {
         el.handGrid.querySelectorAll(".n-card").forEach(cardEl => {
-          cardEl.addEventListener("click", () => {
-            state.draftCard = Number(cardEl.dataset.card);
-            renderHand(hand, canSelect, submittedCard);
-          });
+          const num = Number(cardEl.dataset.card);
+          cardEl.classList.toggle("selected", state.draftCard === num);
+          cardEl.classList.toggle("disabled", !canSelect);
         });
       }
 
+      updateSubmitButton();
+    }
+
+    function updateSubmitButton() {
       el.submitCardBtn.classList.remove("ready");
-      if (submittedCard !== null) {
+      if (state.handSubmittedCard !== null) {
         el.submitCardBtn.disabled = true;
-        el.submitCardBtn.textContent = `提出済み（${submittedCard}）— 待機中...`;
-      } else if (!canSelect) {
+        el.submitCardBtn.textContent = `提出済み（${state.handSubmittedCard}）— 待機中...`;
+      } else if (!state.handCanSelect) {
         el.submitCardBtn.disabled = true;
         el.submitCardBtn.textContent = "進行中...";
       } else if (state.draftCard !== null) {
